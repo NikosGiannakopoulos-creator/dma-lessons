@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Social Media Strategy & Facebook Ads: Διαδραστικό Μάθημα</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of ten questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.videowrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.videowrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.figs img{width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in}
+.figs figcaption{font-size:.84rem;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(10,14,25,.88);display:grid;place-items:center;padding:20px;z-index:50;cursor:zoom-out;border:0}
+.lightbox img{max-width:min(96vw,1100px);max-height:88vh;width:auto;height:auto;border-radius:10px;background:#fff}
+.playcard{display:flex;gap:14px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;text-decoration:none}
+.playcard:hover{border-color:var(--blue)}
+.playcard .pb{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:1.2rem}
+.playcard small{color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.auction{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.auction th,.auction td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+.auction td:first-child{text-align:left}
+.auction th{background:var(--soft);font-family:var(--display)}
+.auction .win td{background:var(--ok-soft);font-weight:600}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Marketing Analytics · BA (Hons) Marketing Management · Διάλεξη 8</div>
+      <h1>Social Media Strategy & Facebook Ads</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>πόντοι από <span id="max">0</span></small></div>
+      <div><b id="bdg">0/10</b><small>σήματα</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Ερωτήσεις μαθήματος"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+/* ---------------- content ---------------- */
+const U = [
+{ badge:'Χρονισμός', q:'Πότε δημοσιεύουμε στα social media;',
+  intro:'Το πέμπτο ερώτημα της στρατηγικής: πότε δημοσιεύεται το περιεχόμενο; Η απάντηση εξαρτάται από το κοινό, το κανάλι και τον τύπο του post. Η αφοσίωση διαφέρει ανά πλατφόρμα (Voorveld et al., 2018).',
+  acts:[
+   {t:'video', title:'Βίντεο: Πώς φτιάχνουμε ένα social media calendar', src:'HubSpot Marketing (YouTube)', url:'https://www.youtube.com/watch?v=6Qj6MN4ig44', ask:'Σημειώστε ποια στοιχεία περιέχει ένα social media calendar. Ποιο στοιχείο απαντά στο ερώτημα «πότε δημοσιεύουμε»;'},
+   {t:'reveal', title:'Υπάρχει ιδανική ώρα;', cards:[
+     ['Τι λένε οι έρευνες;','Αρκετές προτείνουν «βέλτιστες» ώρες, όπως η έρευνα του CoSchedule. Το δείγμα τους όμως είναι από το εξωτερικό και οι περισσότερες είναι παλιές. Δεν υπάρχει ιδανικός χρονισμός για όλους.'],
+     ['Παραδείγματα ανά κοινό','Βρεφικά προϊόντα: ίσως στις 2 π.μ., όταν η μητέρα είναι ξύπνια με το μωρό. Αθλητικά: μετά την προπόνηση. Ταξίδια: τα Σαββατοκύριακα, όταν σχεδιάζεται το επόμενο ταξίδι.'],
+     ['Η μέθοδος','Δοκιμές τουλάχιστον 4 εβδομάδων: διαφορετικές ημέρες, ώρες και κανάλια, με εναλλαγή πωλησιακών και engaging posts. Μετά, εξετάστε reach και αφοσίωση (Chaffey &amp; Ellis-Chadwick, 2019).']]},
+   {t:'figs', title:'Τα insights δείχνουν το δικό σας κοινό', items:[
+     ['img/fb-insights.webp','Πότε είναι online οι followers, ανά ημέρα και ώρα: εδώ η κορυφή είναι γύρω στις 11:00 π.μ. Σήμερα τα insights βρίσκονται στο Meta Business Suite (Sandberg, 2020).'],
+     ['img/ig-insights.webp','Τα αντίστοιχα insights στο Instagram: ημέρες, ώρες και τοποθεσίες των followers.']]},
+   {t:'mcq', q:'Γιατί ένα post για βρεφικά προϊόντα μπορεί να αποδίδει στις 2 το ξημέρωμα;', o:[
+     ['Γιατί τότε η νέα μητέρα είναι πιθανόν ξύπνια με το μωρό: ο χρονισμός ακολουθεί το κοινό',1,'Ο ιδανικός χρονισμός δεν είναι καθολικός. Προκύπτει από τη ζωή του συγκεκριμένου κοινού και επιβεβαιώνεται με δοκιμές.'],
+     ['Γιατί τα ξημερώματα η διαφήμιση είναι δωρεάν',0,'Η χρέωση δεν μηδενίζεται ποτέ. Το ζήτημα είναι πότε είναι ενεργό το κοινό.'],
+     ['Δεν αποδίδει: κανείς δεν είναι online τέτοια ώρα',0,'Το συγκεκριμένο κοινό είναι. Γι’ αυτό ο χρονισμός σχεδιάζεται ανά κοινό, όχι γενικά.']]}
+  ]},
+{ badge:'Ημερολόγιο', q:'Γιατί χρειάζεται social media calendar;',
+  intro:'Ένα οργανωμένο πλάνο για τις αναρτήσεις: τι θα δημοσιευτεί, σε ποιο κανάλι, ποια ημέρα και ποια ώρα (Tuten &amp; Solomon, 2018).',
+  acts:[
+   {t:'match', title:'Πέντε οφέλη του προγραμματισμού', hint:'Πατήστε ένα όφελος και μετά το γιατί.', pairs:[
+     ['Συνοχή','Δεν χάνεται λόγω απρόοπτων. Η συνοχή είναι κρίσιμη για την αποτελεσματικότητα των social media.'],
+     ['Σημαντικές ημερομηνίες','Δεν χάνονται αφορμές για real time marketing και υπάρχει χρόνος προετοιμασίας.'],
+     ['Μείγμα posts','Προκαθορισμένη αναλογία πωλησιακών και engaging posts: δεν δημοσιεύετε μόνο όταν υπάρχει προσφορά.'],
+     ['Πόροι και συνεργασία','Copywriter και γραφίστας ξέρουν νωρίτερα τι θα ετοιμάσουν. Η επικοινωνία με τη διοίκηση απλουστεύεται.'],
+     ['Μέτρηση και επαναχρησιμοποίηση','Με πρόγραμμα και ιστορικό, βλέπετε τι αποδίδει. Παλαιότερα posts επαναχρησιμοποιούνται ευκολότερα.']]},
+   {t:'mcq', q:'Ποιο εργαλείο προγραμματίζει posts και stories σε Facebook και Instagram και συγκεντρώνει μηνύματα και insights;', o:[
+     ['Το Meta Business Suite',1,'Ξεκίνησε τον Σεπτέμβριο του 2020 ως Facebook Business Suite. Εναλλακτικά εργαλεία: Canva Planner και Later (Sandberg, 2020).'],
+     ['Το Google Analytics 4',0,'Το GA4 μετρά την επισκεψιμότητα του ιστοτόπου. Ο προγραμματισμός posts γίνεται στο Meta Business Suite ή σε εργαλεία όπως το Later.'],
+     ['Το Followerwonk',0,'Το Followerwonk αναλύει το κοινό στο X (πρώην Twitter). Ο προγραμματισμός για Facebook και Instagram γίνεται στο Meta Business Suite.']]}
+  ]},
+{ badge:'Συχνότητα', q:'Πόσο συχνά δημοσιεύουμε και με ποιο μείγμα;',
+  intro:'«Όσο περισσότερα posts, τόσο καλύτερα»; Όχι: η υπερβολική συχνότητα κουράζει το κοινό και μπορεί να χαρακτηρίσει το προφίλ spammy.',
+  acts:[
+   {t:'mcq', q:'Μια μικρή σελίδα δημοσιεύει πέντε φορές την ημέρα. Τι κινδυνεύει να συμβεί;', o:[
+     ['Το κοινό κουράζεται και το κανάλι μπορεί να δώσει λιγότερη προβολή στο προφίλ',1,'Ενδεικτικά, για Facebook και Instagram αρκεί 1 post την ημέρα, κάποιες ημέρες και δεύτερο. Εξαίρεση αποτελούν οι πολύ μεγάλες σελίδες.'],
+     ['Τίποτα: ο αλγόριθμος ανταμείβει πάντα τη συχνότητα',0,'Η υπερβολή λειτουργεί αντίστροφα: κούραση του κοινού και χαρακτηρισμός spammy.'],
+     ['Η σελίδα κλείνει αυτόματα',0,'Δεν κλείνει, αλλά χάνει προβολή και followers.']]},
+   {t:'reveal', title:'Το μείγμα του περιεχομένου', cards:[
+     ['Ο κανόνας 80/20','Το 80% των posts ενημερώνει, ψυχαγωγεί ή εκπαιδεύει. Το 20% προωθεί άμεσα την εταιρεία. Το 80% κρατά το ενδιαφέρον, ώστε το 20% να αποδώσει.'],
+     ['Ισχύει πάντα;','Πολλοί τον θεωρούν πλέον απαρχαιωμένο: σε αρκετές επιχειρήσεις η αναλογία 50/50 φαίνεται ιδανική. Κάθε επιχείρηση πειραματίζεται με το κοινό της.'],
+     ['Η εξαίρεση του τουρισμού','Στα ξενοδοχεία, τα posts για την ίδια τη μονάδα έχουν μεγαλύτερη αφοσίωση. Η αναλογία αντιστρέφεται σε 20/80.']]},
+   {t:'mcq', q:'Γιατί «κανείς δεν θέλει για φίλο του κάποιον που μιλάει μόνο για τον εαυτό του»;', o:[
+     ['Γιατί το κοινό αναγνωρίζει τη διαρκή αυτοπροβολή και απομακρύνεται: χρειάζεται περιεχόμενο με αξία για τον αναγνώστη',1,'Σε κανέναν κλάδο τα posts δεν αφορούν αποκλειστικά την εταιρεία. Το κοινό γνωρίζει πλέον τις στρατηγικές των εταιρειών.'],
+     ['Γιατί απαγορεύεται να αναφέρεται η εταιρεία στα posts',0,'Επιτρέπεται και χρειάζεται. Το ζήτημα είναι η αναλογία, όχι η απαγόρευση.'],
+     ['Το ρητό δεν σχετίζεται με τα social media',0,'Σχετίζεται άμεσα: περιγράφει το μείγμα περιεχομένου που κρατά το κοινό.']]}
+  ]},
+{ badge:'Brand voice', q:'Με ποια φωνή μιλά η επωνυμία;',
+  intro:'Ο τρόπος, το ύφος και το στυλ με τα οποία μια επιχείρηση απευθύνεται στο κοινό της: ο τρόπος εκφοράς του γραπτού της λόγου (Tuten &amp; Solomon, 2018).',
+  acts:[
+   {t:'reveal', title:'Τα συστατικά της φωνής', cards:[
+     ['Τόνος και στυλ','Τόνος: personal, educational, scientific ή direct. Στυλ: friendly, playful, authoritative, inspiring ή professional. Και γραμματική: ενικός ή πληθυντικός, α΄ ή β΄ πρόσωπο.'],
+     ['Συνοχή παντού','Η ίδια ή παρόμοια φωνή στα social media, στο website και στα offline μέσα: φυλλάδια, τσάντες, επιγραφές.'],
+     ['Πώς ορίζεται','Γράψτε 20 επίθετα για την επιχείρηση: αν ήταν άνθρωπος, πώς θα μιλούσε; Κρατήστε τα 5 που ταιριάζουν στην επιχείρηση και στους πελάτες-στόχους. Αποφύγετε ορολογία και buzzwords.']]},
+   {t:'figs', title:'Ένα διάσημο παράδειγμα', items:[
+     ['img/nike-voice.webp','Κατά τον Dan Wieden, η Nike δεν ανακάλυψε τη δύναμη της διαφήμισης, αλλά τη δύναμη της δικής της φωνής.']]},
+   {t:'mcq', q:'Η φωνή της επωνυμίας πρέπει να είναι ίδια σε κάθε post, προς κάθε κοινό και για κάθε σκοπό;', o:[
+     ['Η φωνή μένει αναγνωρίσιμη, αλλά προσαρμόζεται στο περιεχόμενο, στο κοινό και στην περίσταση',1,'Συνοχή δεν σημαίνει μονοτονία: η ίδια φωνή απαντά διαφορετικά σε ένα παράπονο και σε μια γιορτινή ανάρτηση.'],
+     ['Ναι, λέξη προς λέξη ίδια παντού',0,'Η φωνή προσαρμόζεται στο περιεχόμενο, στον σκοπό και στην κατάσταση του κοινού, χωρίς να χάνει την ταυτότητά της.'],
+     ['Όχι, κάθε post έχει εντελώς διαφορετική φωνή',0,'Χωρίς συνοχή, η επωνυμία δεν χτίζει αναγνωρίσιμη ταυτότητα.']]}
+  ]},
+{ badge:'Στόχοι Meta', q:'Πώς ξεκινά μια καμπάνια στο Facebook;',
+  intro:'Οι διαφημίσεις δημιουργούνται στο Meta Ads Manager και εμφανίζονται σε Facebook, Instagram, Threads, Messenger και Audience Network (Meta, 2026a). Πρώτο βήμα: η επιλογή ενός από τους 6 στόχους.',
+  acts:[
+   {t:'match', title:'Οι 6 στόχοι καμπάνιας (από το 2022)', hint:'Πατήστε έναν στόχο και μετά το τι επιδιώκει (Liu, 2021).', pairs:[
+     ['Awareness','Να θυμούνται τη διαφήμιση και την επωνυμία. KPI: reach.'],
+     ['Traffic','Επισκέψεις σε ιστότοπο ή εφαρμογή. KPIs: link clicks και CTR.'],
+     ['Engagement','Μηνύματα, προβολές βίντεο και likes της Σελίδας. KPI: ποσοστό αφοσίωσης.'],
+     ['Leads','Στοιχεία επικοινωνίας, π.χ. με φόρμα. KPI: κόστος ανά lead.'],
+     ['App promotion','Εγκαταστάσεις και χρήση εφαρμογής. KPI: app installs.'],
+     ['Sales','Αγορές και μετατροπές. KPIs: conversions και ROAS.']]},
+   {t:'video', title:'Βίντεο: Στρατηγική για Facebook Ads', src:'HubSpot Marketing (YouTube)', url:'https://www.youtube.com/watch?v=OTHW9-yi7RE', ask:'Καταγράψτε τα βήματα μιας καμπάνιας στο Facebook. Ποιον από τους 6 στόχους θα επιλέγατε για μια μικρή ελληνική επιχείρηση και γιατί;'},
+   {t:'mcq', q:'Πόσους στόχους καμπάνιας έχει σήμερα το Meta Ads Manager και από πότε;', o:[
+     ['Έξι, από το 2022: αντικατέστησαν τους 11 παλαιότερους',1,'Awareness, Traffic, Engagement, Leads, App promotion και Sales. Ανακοινώθηκαν τον Δεκέμβριο του 2021 (Liu, 2021).'],
+     ['Έντεκα, όπως πάντα',0,'Οι 11 παλαιότεροι στόχοι αντικαταστάθηκαν από τους 6 το 2022.'],
+     ['Έναν ενιαίο στόχο για όλες τις καμπάνιες',0,'Κάθε καμπάνια ξεκινά από έναν από τους 6 στόχους, που καθορίζει τη βελτιστοποίηση.']]}
+  ]},
+{ badge:'Είδη διαφημίσεων', q:'Ποια είδη διαφημίσεων προσφέρει το Facebook;',
+  intro:'Από το γρήγορο boost μιας δημοσίευσης έως τις αυτοματοποιημένες καμπάνιες Advantage+, κάθε είδος εξυπηρετεί διαφορετικό στόχο.',
+  acts:[
+   {t:'match', title:'Έξι είδη, έξι χρήσεις', hint:'Πατήστε ένα είδος και μετά την περιγραφή του.', pairs:[
+     ['Boosted post','Διαφήμιση από δημοσίευση της Σελίδας, για γρήγορη προώθηση. Δεν δημιουργείται στο Ads Manager και έχει λιγότερες δυνατότητες.'],
+     ['Page like ad','Προσεγγίζει άτομα που μπορεί να κάνουν «Μου αρέσει» στη Σελίδα. Σήμερα τα likes ανήκουν στον στόχο Engagement.'],
+     ['Call to action ad','Προωθεί το κουμπί προτροπής της Σελίδας, π.χ. «Αγοράστε τώρα» ή κλείσιμο ραντεβού.'],
+     ['Website visitors ad','Προωθεί ένα συγκεκριμένο URL. Αντιστοιχεί στον στόχο Traffic: παρακολουθήστε link clicks και CTR.'],
+     ['Catalog ad','Μία καμπάνια για όλα τα προϊόντα του καταλόγου, συχνά ως carousel. Ανήκει στον στόχο Sales.'],
+     ['Lead ad','Συλλέγει στοιχεία του χρήστη χωρίς έξοδο από το Facebook, με αυτόματη συμπλήρωση ονόματος, email και τηλεφώνου.']]},
+   {t:'figs', title:'Τα είδη στην πράξη', items:[
+     ['img/page-like-ad.webp','Page like ad: προτεινόμενη Σελίδα με κουμπί «Like Page».'],
+     ['img/cta-ad.webp','Διαφήμιση κουμπιού προτροπής: εδώ με «Get Directions».'],
+     ['img/website-visitors-ad.webp','Website visitors ad: προώθηση URL με κουμπί «Shop Now».'],
+     ['img/catalog-ad.webp','Catalog ad ως carousel: μία κάρτα ανά προϊόν, με τιμή και κουμπί.'],
+     ['img/lead-ad.webp','Lead ad: φόρμα εγγραφής μέσα στο Facebook, χωρίς έξοδο από την πλατφόρμα.'],
+     ['img/dynamic-ad.webp','Dynamic creative: έως 10 εικόνες ή βίντεο και έως 5 επιλογές για κείμενα, τίτλους και CTA. Η εικόνα δείχνει παλαιότερη έκδοση του περιβάλλοντος.']]},
+   {t:'mcq', q:'Πότε αρκεί το boost και πότε χρειάζεται το Ads Manager;', o:[
+     ['Το boost για γρήγορη προώθηση ενός post. Για αναλυτική στόχευση και μέτρηση, το Ads Manager',1,'Τα boosted posts εμφανίζονται ως διαφημίσεις στη ροή, και στο Instagram, αλλά δεν έχουν τις ίδιες δυνατότητες εξατομίκευσης.'],
+     ['Το boost είναι πάντα καλύτερο, γιατί είναι απλούστερο',0,'Η απλότητα κοστίζει σε στόχευση και μέτρηση. Για καμπάνιες με στόχους χρειάζεται το Ads Manager.'],
+     ['Το Ads Manager καταργήθηκε υπέρ του boost',0,'Το Ads Manager παραμένει το βασικό εργαλείο δημιουργίας καμπανιών.']]},
+   {t:'mcq', q:'Στις καμπάνιες Advantage+, τι παραμένει δουλειά του analyst (Meta, 2026b);', o:[
+     ['Ο στόχος, το budget και η μέτρηση, με δεδομένα από το Meta Pixel και το Conversions API',1,'Το σύστημα αναλαμβάνει μέρος των επιλογών (κοινό, τοποθετήσεις, δημιουργικό), όχι την ευθύνη για τα αποτελέσματα.'],
+     ['Τίποτα: η αυτοματοποίηση κάνει τα πάντα',0,'Η αυτοματοποίηση εκτελεί. Στόχος, budget και έλεγχος αποτελεσμάτων μένουν στον άνθρωπο.'],
+     ['Μόνο η επιλογή των χρωμάτων',0,'Το δημιουργικό μπορεί να αυτοματοποιηθεί. Ο analyst κρατά τον στόχο, το budget και τη μέτρηση.']]}
+  ]},
+{ badge:'Κοινά & κανόνες', q:'Σε ποιο κοινό απευθύνεται η καμπάνια;',
+  intro:'Κανόνας: το κοινό της καμπάνιας αντιστοιχεί στο buyer persona της Διάλεξης 7 (Meta, 2026c· Meta, 2026d).',
+  acts:[
+   {t:'match', title:'Τρία είδη κοινών στο Ads Manager', hint:'Πατήστε ένα είδος και μετά τον ορισμό του.', pairs:[
+     ['Core audiences','Στόχευση με τοποθεσία, ηλικία, φύλο, ενδιαφέροντα και συμπεριφορές.'],
+     ['Custom audiences','Άτομα που ήδη γνωρίζουν την επιχείρηση: επισκέπτες του ιστότοπου (μέσω Pixel) ή λίστες πελατών.'],
+     ['Lookalike audiences','Νέα άτομα με χαρακτηριστικά παρόμοια με ένα υπάρχον κοινό, π.χ. τους πελάτες σας.']]},
+   {t:'mcq', q:'Τι ορίζει ο Digital Services Act (Κανονισμός ΕΕ 2022/2065) για τις διαφημίσεις;', o:[
+     ['Απαγορεύει τις στοχευμένες διαφημίσεις σε ανηλίκους και τη στόχευση με ευαίσθητα δεδομένα',1,'Ισχύει για όλες τις πλατφόρμες από τις 17 Φεβρουαρίου 2024. Οι ανησυχίες για την ιδιωτικότητα διαμορφώνουν το μέλλον του social media marketing (Appel et al., 2020).'],
+     ['Απαγορεύει κάθε διαφήμιση στα social media',0,'Η διαφήμιση επιτρέπεται. Απαγορεύονται η στόχευση ανηλίκων και η χρήση ευαίσθητων δεδομένων.'],
+     ['Αφορά μόνο τις τηλεοπτικές διαφημίσεις',0,'Ο DSA αφορά τις ψηφιακές υπηρεσίες και πλατφόρμες.']]}
+  ]},
+{ badge:'Τοποθετήσεις', q:'Πού εμφανίζονται οι διαφημίσεις της Meta;',
+  intro:'Η ίδια καμπάνια μπορεί να εμφανιστεί σε πολλές πλατφόρμες. Ελέγχετε την απόδοση ανά τοποθέτηση (Meta, 2026a).',
+  acts:[
+   {t:'match', title:'Πέντε πλατφόρμες, πέντε σετ τοποθετήσεων', hint:'Πατήστε μια πλατφόρμα και μετά τις τοποθετήσεις της.', pairs:[
+     ['Facebook','Feed, Marketplace, video feeds, stories, search, in-stream video και Reels.'],
+     ['Instagram','Feed, stories, Explore, Reels, profile feed και search.'],
+     ['Messenger','Sponsored messages και stories.'],
+     ['Threads','Διαθέσιμο ως πλατφόρμα τοποθέτησης.'],
+     ['Audience Network','Εφαρμογές τρίτων που συνεργάζονται με τη Meta.']]},
+   {t:'figs', title:'Feed και δεξιά στήλη', items:[
+     ['img/feed-column.webp','Αριστερά: διαφήμιση στη ροή, με την ένδειξη «Sponsored». Δεξιά: διαφημίσεις στη δεξιά στήλη, ορατές μόνο από υπολογιστή.']]},
+   {t:'mcq', q:'Ποια τοποθέτηση έχει συνήθως υψηλότερο CTR και χαμηλότερο κόστος ανά μετατροπή;', o:[
+     ['Η ροή (feed), σε κινητά και υπολογιστές',1,'Η δεξιά στήλη εμφανίζεται μόνο σε υπολογιστή. Τα Instant Articles δεν υπάρχουν στη σημερινή λίστα τοποθετήσεων της Meta (Meta, 2026a).'],
+     ['Η δεξιά στήλη',0,'Η δεξιά στήλη έχει μικρότερη προβολή: τη βλέπουν μόνο όσοι μπαίνουν από υπολογιστή.'],
+     ['Τα Instant Articles',0,'Τα Instant Articles δεν υπάρχουν πλέον στη λίστα τοποθετήσεων της Meta.']]}
+  ]},
+{ badge:'Μέτρηση', q:'Πώς μετράμε μια καμπάνια στο Facebook;',
+  intro:'Υποθετικό παράδειγμα: κόστος 300 €, 60.000 impressions, reach 25.000 άτομα, 900 clicks, 27 αγορές και έσοδα 1.350 € (Farris et al., 2010).',
+  acts:[
+   {t:'reveal', title:'Τα εργαλεία της μέτρησης', cards:[
+     ['Meta Pixel','Κώδικας JavaScript στον ιστότοπο: καταγράφει τη δραστηριότητα των επισκεπτών, π.χ. προβολή προϊόντος ή αγορά (Meta, 2026e).'],
+     ['Conversions API','Στέλνει συμβάντα από τον server ή το CRM στη Meta, που τα επεξεργάζεται όπως τα συμβάντα του Pixel (Meta, 2026f).'],
+     ['Διπλός έλεγχος','Τα δεδομένα μετρούν μετατροπές και δημιουργούν custom audiences. Συγκρίνετε τα αποτελέσματα του Ads Manager με το Google Analytics 4.']]},
+   {t:'match', title:'Έξι δείκτες της καμπάνιας', hint:'Πατήστε έναν δείκτη και μετά τον υπολογισμό του στο παράδειγμα.', pairs:[
+     ['CTR','Clicks / impressions: 900 / 60.000 = 1,5%.'],
+     ['CPC','Κόστος / clicks: 300 € / 900 = 0,33 €.'],
+     ['Συχνότητα (frequency)','Impressions / reach: 60.000 / 25.000 = 2,4.'],
+     ['Conversion rate','Αγορές / clicks: 27 / 900 = 3,0%.'],
+     ['CPA','Κόστος / αγορές: 300 € / 27 = 11,11 €.'],
+     ['ROAS','Έσοδα / κόστος: 1.350 € / 300 € = 4,5.']]},
+   {t:'mcq', q:'Η συχνότητα (frequency) της καμπάνιας είναι 2,4. Τι σημαίνει;', o:[
+     ['Κάθε άτομο που προσεγγίστηκε είδε τη διαφήμιση κατά μέσο όρο 2,4 φορές',1,'Frequency = impressions / reach. Όταν ανεβαίνει πολύ, το κοινό κουράζεται: ώρα για νέο δημιουργικό ή νέο κοινό.'],
+     ['Η διαφήμιση εμφανίστηκε σε 2,4 πλατφόρμες',0,'Η συχνότητα μετρά εμφανίσεις ανά άτομο, όχι πλατφόρμες.'],
+     ['Το 2,4% των χρηστών έκανε κλικ',0,'Αυτό θα ήταν το CTR. Εδώ το CTR είναι 1,5% και η συχνότητα 2,4 εμφανίσεις ανά άτομο.']]}
+  ]},
+{ badge:'Απόφαση', q:'Τι θα αποφασίζατε;',
+  intro:'Ένα σενάριο που συνδυάζει όσα προηγήθηκαν: στόχοι Meta, Pixel, κοινά, τοποθετήσεις και μέτρηση. Κάθε επιλογή οδηγεί σε διαφορετική συνέχεια.',
+  acts:[
+   {t:'branch', title:'Σενάριο: καμπάνια Facebook για ένα ελληνικό boutique ξενοδοχείο'}
+  ]}
+];
+
+const B = {
+ start:{txt:['Ένα ελληνικό boutique ξενοδοχείο θέλει κρατήσεις για τη σεζόν, με διαφήμιση σε Facebook και Instagram.','Πώς στήνετε την καμπάνια;'],
+  ch:[['Στόχος Sales με Meta Pixel στο site κρατήσεων, κοινό από το buyer persona και έλεγχο απόδοσης ανά τοποθέτηση','pilot',2],['Στόχος Awareness σε όλες τις τοποθετήσεις, χωρίς Pixel','buy',0],['Boost σε κάθε post που ανεβαίνει στη Σελίδα','build',1]]},
+ pilot:{fb:'Σωστή βάση: ο στόχος αντιστοιχεί στο ζητούμενο (κρατήσεις) και το Pixel επιτρέπει μέτρηση και custom audiences.',
+  txt:['Έναν μήνα μετά. Η συχνότητα (frequency) ανέβηκε στο 6 και εμφανίζονται σχόλια «το βλέπω συνέχεια».','Τι κάνετε;'],
+  ch:[['Ανανεώνετε το δημιουργικό και διευρύνετε το κοινό, π.χ. με lookalike audience','end',2,'Η υψηλή συχνότητα κουράζει. Νέο δημιουργικό και φρέσκο κοινό κρατούν την απόδοση χωρίς σπατάλη.'],['Ανεβάζετε το budget, για ακόμη περισσότερες εμφανίσεις','end',0,'Περισσότερες εμφανίσεις στο ίδιο κουρασμένο κοινό σημαίνουν περισσότερη δυσφορία και χειρότερο κόστος.'],['Αγνοείτε τα σχόλια: οι εμφανίσεις μετρούν','end',1,'Η κόπωση του κοινού φαίνεται ήδη στα σχόλια. Θα φανεί σύντομα και στο CTR και στο κόστος.']]},
+ buy:{fb:'Χωρίς Pixel δεν μετρώνται οι κρατήσεις. Το Awareness χτίζει μνήμη, αλλά ο πελάτης ζήτησε πωλήσεις.',
+  txt:['Η καμπάνια έφερε πολλά impressions, αλλά κανείς δεν ξέρει πόσες κρατήσεις προήλθαν από αυτήν.','Τι κάνετε;'],
+  ch:[['Εγκαθιστάτε Meta Pixel και Conversions API και αλλάζετε στόχο σε Sales','end',2,'Με μέτρηση μετατροπών, η καμπάνια βελτιστοποιείται για κρατήσεις και αποκτά custom audiences για remarketing.'],['Συνεχίζετε με Awareness: «κάποια στιγμή θα αποδώσει»','end',1,'Χωρίς μέτρηση, η απόδοση μένει εικασία και ο στόχος του πελάτη ανεκπλήρωτος.'],['Κρίνετε την επιτυχία από τα likes της Σελίδας','end',0,'Τα likes δεν είναι κρατήσεις. Η καμπάνια χρειάζεται στόχο Sales και μέτρηση.']]},
+ build:{fb:'Το boost προωθεί γρήγορα ένα post, αλλά δεν αντικαθιστά καμπάνια με στόχο, κοινό και μέτρηση.',
+  txt:['Τα boosts φέρνουν likes, αλλά οι κρατήσεις δεν κινούνται.','Τι κάνετε;'],
+  ch:[['Μεταφέρεστε στο Ads Manager: στόχος Sales, custom και lookalike audiences, μέτρηση με Pixel','end',2,'Το Ads Manager δίνει την αναλυτική στόχευση και τη μέτρηση που το boost δεν προσφέρει.'],['Κάνετε boost μόνο στα posts με τα περισσότερα likes','end',1,'Καλύτερη επιλογή υλικού, ίδιο εργαλείο: χωρίς στόχο Sales και Pixel, οι κρατήσεις δεν μετρώνται.'],['Κάνετε boost σε όλα, με διπλάσια χρήματα','end',0,'Περισσότερη δαπάνη στο ίδιο λάθος εργαλείο για τον συγκεκριμένο στόχο.']]},
+ end:{txt:['Τέλος σεζόν: κόστος 300 €, 60.000 impressions, 900 clicks, 27 κρατήσεις και έσοδα 1.350 €.','Τι παρουσιάζετε στον ιδιοκτήτη;'],
+  ch:[['CTR 1,5%, CPC 0,33 €, CPA 11,11 € και ROAS 4,5, με σύγκριση απέναντι στο Google Analytics 4','fin',2,'Η πλήρης εικόνα, διασταυρωμένη σε δύο συστήματα μέτρησης: έτσι αποφασίζεται το budget της επόμενης σεζόν.'],['Μόνο το reach: «μας είδαν 25.000 άνθρωποι»','fin',1,'Το reach δείχνει έκθεση, όχι αποτέλεσμα. Ο ιδιοκτήτης ρωτά για κρατήσεις και απόδοση.'],['«Είχαμε πολλά likes φέτος»','fin',0,'Τα likes μόνα τους είναι vanity metric. Η καμπάνια κρίνεται από CPA και ROAS.']]}
+};
+const VERDICT=['Τρέξατε την καμπάνια όπως προτείνει η διάλεξη: σωστός στόχος, μέτρηση με Pixel, φροντίδα για τη συχνότητα και πλήρες reporting με KPIs.','Η καμπάνια έτρεξε, αλλά με κενά στον στόχο, στη μέτρηση ή στη διαχείριση του κοινού. Δοκιμάστε ξανά με άλλες επιλογές.','Το budget έφερε εμφανίσεις και likes, όχι μετρήσιμες κρατήσεις. Δοκιμάστε ξανά.'];
+const REFS = ['Aghazadeh, H. and Khoshnevis, M. (2024) Digital marketing technologies. Singapore: Palgrave Macmillan.','Appel, G., Grewal, L., Hadi, R. and Stephen, A.T. (2020) ‘The future of social media in marketing’, Journal of the Academy of Marketing Science, 48(1), pp. 79–95. doi:10.1007/s11747-019-00695-1.','Chaffey, D. and Ellis-Chadwick, F. (2019) Digital marketing: strategy, implementation and practice. 7th edn. Harlow: Pearson Education.','European Commission (2024) New rules to protect your rights and activity online in the EU. Available at: https://commission.europa.eu/news-and-media/news/new-rules-protect-your-rights-and-activity-online-eu-2024-02-16_en (Accessed: 13 October 2026).','Farris, P.W., Bendle, N.T., Pfeifer, P.E. and Reibstein, D.J. (2010) Marketing metrics: the definitive guide to measuring marketing performance. 2nd edn. Upper Saddle River, NJ: Pearson Education.','Felix, R., Rauschnabel, P.A. and Hinsch, C. (2017) ‘Elements of strategic social media marketing: A holistic framework’, Journal of Business Research, 70, pp. 118–126. doi:10.1016/j.jbusres.2016.05.001.','Hamdan, A. and Aldhaen, E.S. (eds) (2024) Artificial intelligence and transforming digital marketing. Cham: Springer (Studies in Systems, Decision and Control, 487).','Kemp, S. (2025) Digital 2025: Greece. Available at: https://datareportal.com/reports/digital-2025-greece (Accessed: 13 October 2026).','Liu, H. (2021) Simplifying campaign objectives with Outcome-Driven Ad Experiences. Available at: https://developers.facebook.com/blog/post/2021/12/21/simplifying-campaign-objectives-outcome-driven-ad-experiences/ (Accessed: 13 October 2026).','McDonald, M., Wilson, H. and Chaffey, D. (2024) Marketing plans: profitable strategies in the digital age. 9th edn. Hoboken, NJ: Wiley.','Meta (2026a) Placement targeting. Available at: https://developers.facebook.com/docs/marketing-api/audiences/reference/placement-targeting (Accessed: 13 October 2026).','Meta (2026b) Advantage+ campaign experience for sales, app, and leads. Available at: https://developers.facebook.com/docs/marketing-api/advantage-campaigns (Accessed: 13 October 2026).','Meta (2026c) Custom Audiences. Available at: https://developers.facebook.com/docs/marketing-api/audiences/guides/custom-audiences (Accessed: 13 October 2026).','Meta (2026d) Lookalike Audiences. Available at: https://developers.facebook.com/docs/marketing-api/audiences/guides/lookalike-audiences (Accessed: 13 October 2026).','Meta (2026e) Meta Pixel. Available at: https://developers.facebook.com/docs/meta-pixel (Accessed: 13 October 2026).','Meta (2026f) Conversions API. Available at: https://developers.facebook.com/documentation/ads-commerce/conversions-api (Accessed: 13 October 2026).','Niininen, O. (ed.) (2022) Contemporary issues in digital marketing. London: Routledge.','Palmatier, R.W. and Sridhar, S. (2021) Marketing strategy: based on first principles and data analytics. 2nd edn. London: Red Globe Press.','Sandberg, S. (2020) A faster and easier way to manage your business on Facebook and Instagram. Available at: https://about.fb.com/news/2020/09/a-faster-and-easier-way-to-manage-your-business-on-facebook-and-instagram/ (Accessed: 13 October 2026).','Tuten, T.L. and Solomon, M.R. (2018) Social media marketing. 3rd edn. Los Angeles: SAGE.','Voorveld, H.A.M., van Noort, G., Muntinga, D.G. and Bronner, F. (2018) ‘Engagement with social media and social media advertising: The differentiating role of platform type’, Journal of Advertising, 47(1), pp. 38–54. doi:10.1080/00913367.2017.1405754.'];
+
+/* ---------------- state ---------------- */
+const KEY='dma8-progress';
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+pts+' από '+max+' πόντους</span>');
+  const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+
+/* ---------------- activities ---------------- */
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+S.done[id]+' από '+m+' πόντους</span>'); const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Ανακαλύψτε'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Πατήστε για την απάντηση</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Πατήστε για την απάντηση';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Ερώτηση'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Σωστά.</b> ':'<b>Όχι ακριβώς.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Σωστή απάντηση:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Επιλέξτε πρώτα έναν όρο από την αριστερή στήλη.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Σωστά.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Δεν ταιριάζει.</b> Η περιγραφή αυτή ανήκει σε άλλον όρο. Δοκιμάστε ξανά.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Ταξινόμηση'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Επόμενη κάρτα'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Κάρτα '+(k+1)+' από '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Σωστά.</b> ':'<b>Όχι.</b> Η σωστή κατηγορία είναι «'+a.buckets[it[1]]+'». ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Σενάριο αποφάσεων'); box.append(el('p','note','Υποθετικό σενάριο. Η επιχείρηση και τα γεγονότα δεν είναι πραγματικά.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο. Πατήστε «Προσπαθήστε ξανά» για να δείτε πού οδηγούν οι άλλες επιλογές.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Καλή επιλογή.':prev.p===1?'Μερική λύση.':'Ριψοκίνδυνη επιλογή.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Απολογισμός</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Απόφαση '+step+' από 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Βίντεο');
+  const id=(a.url.match(/[?&]v=([\w-]+)/)||[])[1];
+  if(id){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Βίντεο: '+a.src+'" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  const l=el('a',null,'Αν το βίντεο δεν φορτώνει, ανοίξτε το στο YouTube (Πηγή: '+a.src+').');
+  l.href=a.url; l.target='_blank'; l.rel='noopener'; l.style.cssText='color:var(--blue);font-size:.9rem';
+  box.append(l, el('div','story','<p><b>Κατά την παρακολούθηση:</b> '+a.ask+'</p>')); return box;}
+
+function figs(a){const box=shell(a,'Εικόνες'); const g=el('div','figs');
+  a.items.forEach(it=>{const f=el('figure'); const im=el('img'); im.src=it[0]; im.alt=it[1].replace(/<[^>]*>/g,''); im.loading='lazy';
+    im.onclick=()=>{const o=el('button','lightbox'); o.setAttribute('aria-label','Κλείσιμο μεγέθυνσης'); const z=el('img'); z.src=it[0]; z.alt=im.alt; o.append(z); o.onclick=()=>o.remove(); document.body.append(o); o.focus();};
+    f.append(im, el('figcaption',null,it[1])); g.append(f);});
+  box.append(el('p','hint','Πατήστε μια εικόνα για μεγέθυνση.'), g); return box;}
+
+function htm(a){const box=shell(a,'Παράδειγμα'); box.append(el('div','tablewrap',a.body)); return box;}
+
+const R={reveal,mcq,match,classify,branch,video,figs,htm};
+
+/* ---------------- pages ---------------- */
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Προηγούμενη'); p.disabled=i===0; p.onclick=()=>open(i-1);
+  const x=el('button','btn',i<U.length-1?'Επόμενη ερώτηση →':'Ανακεφαλαίωση →'); x.onclick=()=>open(i+1); n.append(p,x); return n;}
+function open(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Ερώτηση '+(i+1)+' από '+U.length+' · περίπου 4 λεπτά</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Ανακεφαλαίωση</div><h2>Τι κρατάμε από τη διάλεξη;</h2><p>Συγκεντρώσατε '+pts+' από '+TOTAL+' πόντους. Κερδίζετε σήμα όταν απαντήσετε όλες τις δραστηριότητες μιας ερώτησης. Το σήμα γίνεται χρυσό στο 80% και άνω.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Σήματα')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Σύνοψη'),el('ul','plain','<li><b>Timing:</b> δεν υπάρχει ιδανική ώρα για όλους. Κάντε δοκιμές με το κοινό σας και χρησιμοποιήστε τα insights.</li><li><b>Schedule:</b> ένα οργανωμένο πλάνο εξασφαλίζει συνοχή, σωστή συχνότητα και σωστό μείγμα περιεχομένου.</li><li><b>Brand voice:</b> η φωνή της επωνυμίας μένει ίδια σε όλα τα κανάλια και προσαρμόζεται στο περιεχόμενο.</li><li><b>Facebook Ads:</b> ξεκινήστε από έναν από τους 6 στόχους, επιλέξτε κοινό και τοποθετήσεις, και μετρήστε με Pixel και Conversions API.</li>')); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Σύνδεση με την αξιολόγηση'),el('ul','plain','<li>Αξιολόγηση 1 (70%): Αν επιλέξετε Facebook ή Instagram, το σχέδιο 6 μηνών χρειάζεται social media calendar, συχνότητα posts και brand voice.</li><li>Επιλέξτε έναν από τους 6 στόχους της Meta και συνδέστε τον με τους στόχους της επιχείρησης.</li><li>Αξιολόγηση 2 (30%): Στο PowerPoint (τουλάχιστον 10 διαφάνειες) δείξτε screenshots από το Ads Manager: στόχο, κοινό, τοποθετήσεις και budget.</li><li>Παρουσιάστε KPIs, π.χ. CTR, CPC, CPA και ROAS, και συνδέστε τα με δεδομένα από το Google Analytics.</li>')); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Προετοιμασία για τη δραστηριότητα'),el('ul','plain','<li>Επιλέξτε μια ελληνική επωνυμία, π.χ. ένα ξενοδοχείο ή ένα κατάστημα ρούχων, και δουλέψτε σε ομάδες.</li><li>Ορίστε το brand voice της με 5 επίθετα.</li><li>Φτιάξτε ένα social media calendar μίας εβδομάδας για Facebook και Instagram: ημέρα, ώρα και τύπος post. Επιλέξτε αναλογία περιεχομένου (80/20 ή 50/50) και αιτιολογήστε την.</li><li>Σχεδιάστε μία διαφήμιση στο Facebook: στόχος, κοινό, τοποθέτηση και ένας KPI.</li>')); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'Βιβλιογραφικές αναφορές'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Πίσω στις ερωτήσεις'); p.onclick=()=>open(U.length-1);
+  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>open(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Ανακεφαλαίωση και σήματα</span>'); b.onclick=()=>open(U.length); $('#rail').append(b);}
+open(Math.min(S.cur||0,U.length));
+</script>
+
+</body></html>

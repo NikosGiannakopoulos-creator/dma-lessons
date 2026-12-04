@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SEM & Google Ads: Διαδραστικό Μάθημα</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of ten questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.videowrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.videowrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.figs img{width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in}
+.figs figcaption{font-size:.84rem;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(10,14,25,.88);display:grid;place-items:center;padding:20px;z-index:50;cursor:zoom-out;border:0}
+.lightbox img{max-width:min(96vw,1100px);max-height:88vh;width:auto;height:auto;border-radius:10px;background:#fff}
+.playcard{display:flex;gap:14px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;text-decoration:none}
+.playcard:hover{border-color:var(--blue)}
+.playcard .pb{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:1.2rem}
+.playcard small{color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.auction{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.auction th,.auction td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+.auction td:first-child{text-align:left}
+.auction th{background:var(--soft);font-family:var(--display)}
+.auction .win td{background:var(--ok-soft);font-weight:600}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Marketing Analytics · BA (Hons) Marketing Management · Διάλεξη 4</div>
+      <h1>SEM & Google Ads</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>πόντοι από <span id="max">0</span></small></div>
+      <div><b id="bdg">0/10</b><small>σήματα</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Ερωτήσεις μαθήματος"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+/* ---------------- content ---------------- */
+const U = [
+{ badge:'Αναζήτηση', q:'Πώς λειτουργεί μια μηχανή αναζήτησης;',
+  intro:'Οι μεγάλες μηχανές αναζήτησης ψάχνουν σε δισεκατομμύρια σελίδες και εμφανίζουν τα πιο σχετικά έγγραφα με σειρά συνάφειας (Enge et al., 2023).',
+  acts:[
+   {t:'video', title:'Βίντεο: Πώς λειτουργεί η αναζήτηση Google', src:'Google (YouTube)', url:'https://www.youtube.com/watch?v=0eKVizvYSUQ', ask:'Σημειώστε τα στάδια από τη δημοσίευση μιας σελίδας έως την εμφάνισή της στα αποτελέσματα. Σε ποιο στάδιο μπορεί να παρέμβει ο διαχειριστής ενός ιστότοπου;'},
+   {t:'match', title:'Τα τέσσερα βήματα μιας μηχανής αναζήτησης', hint:'Πατήστε ένα βήμα και μετά το τι γίνεται σε αυτό (Enge et al., 2023).', pairs:[
+     ['Ανίχνευση (crawling)','Ο crawler αναζητά νέα έγγραφα στον ιστό, ακολουθώντας υπερσυνδέσμους από σελίδες που ήδη γνωρίζει.'],
+     ['Ευρετηρίαση (indexing)','Η μηχανή καταχωρεί το περιεχόμενο στη βάση δεδομένων της και την ενημερώνει περιοδικά.'],
+     ['Αναζήτηση','Όταν ο χρήστης κάνει μια αναζήτηση, η μηχανή ψάχνει στη δική της βάση δεδομένων, όχι σε όλο τον ιστό.'],
+     ['Κατάταξη (ranking)','Ένας αλγόριθμος ταξινομεί τα έγγραφα, δίνοντας διαφορετικό βάρος σε κάθε παράγοντα.']]},
+   {t:'reveal', title:'Τι κάνει ειδικά η Google', cards:[
+     ['Crawling με rendering','Το Googlebot κατεβάζει σελίδες και εκτελεί και τον κώδικα JavaScript. Νέες σελίδες βρίσκει μέσω συνδέσμων από γνωστές σελίδες (Google Search Central, 2025a).'],
+     ['Indexing και canonical','Η Google αναλύει το περιεχόμενο και στοιχεία του κώδικα, όπως το title και τα alt attributes. Ανάμεσα σε διπλότυπα επιλέγει την κανονική (canonical) σελίδα.'],
+     ['Serving','Για κάθε αναζήτηση επιστρέφει τα πιο σχετικά αποτελέσματα. Η συνάφεια εξαρτάται από εκατοντάδες παράγοντες: τοποθεσία, γλώσσα, συσκευή.']]},
+   {t:'mcq', q:'Μια εταιρεία προσφέρεται να πληρώσει τη Google για υψηλότερη οργανική κατάταξη. Τι ισχύει;', o:[
+     ['Η Google δεν δέχεται πληρωμή για συχνότερη ανίχνευση ή υψηλότερη οργανική κατάταξη',1,'Η οργανική κατάταξη δεν αγοράζεται. Η πληρωμένη προβολή γίνεται μόνο μέσω διαφημίσεων, με σαφή σήμανση.'],
+     ['Με αρκετά χρήματα, η οργανική θέση αγοράζεται',0,'Η οργανική κατάταξη κρίνεται από τον αλγόριθμο. Αγοράζεται μόνο διαφημιστική προβολή, με την ένδειξη «Χορηγούμενο».'],
+     ['Η πληρωμή επηρεάζει μόνο την ταχύτητα ανίχνευσης',0,'Ούτε αυτό: η Google δεν δέχεται πληρωμή ούτε για συχνότερη ανίχνευση.']]}
+  ]},
+{ badge:'PageRank', q:'Πώς κατατάσσονται οι σελίδες;',
+  intro:'Οι Brin και Page (1998) παρουσίασαν το πρωτότυπο της Google στο Stanford. Η ιδέα του PageRank: μια σελίδα είναι σημαντική όταν δέχεται συνδέσμους από άλλες σημαντικές σελίδες.',
+  acts:[
+   {t:'reveal', title:'Οι παράγοντες κατάταξης', cards:[
+     ['Κάθε σύνδεσμος, μια «ψήφος»','Το PageRank μετρά τη σημασία μιας σελίδας από τους συνδέσμους που δέχεται. Παραμένει μέρος των βασικών συστημάτων κατάταξης, σε εξελιγμένη μορφή (Google Search Central, 2025b).'],
+     ['Anchor text','Το κείμενο του συνδέσμου περιγράφει τη σελίδα προορισμού και χρησιμοποιείται στην κατάταξη.'],
+     ['On-page και off-page','On-page: title tags, headers, ALT tags, κείμενο, πυκνότητα λέξεων-κλειδιών. Off-page: δημοτικότητα συνδέσμων (link popularity).']]},
+   {t:'figs', title:'Οι on-page παράγοντες με μια ματιά', items:[
+     ['img/onpage-factors.webp','Οι βασικοί on-page παράγοντες SEO: τίτλοι, επικεφαλίδες, περιεχόμενο, εικόνες και εσωτερικοί σύνδεσμοι.']]},
+   {t:'mcq', q:'Γιατί ένας σύνδεσμος από μεγάλο ειδησεογραφικό ιστότοπο αξίζει περισσότερο από δέκα συνδέσμους από άγνωστα blogs;', o:[
+     ['Στο PageRank, οι σύνδεσμοι από σημαντικές σελίδες μετρούν περισσότερο',1,'Κάθε σύνδεσμος είναι «ψήφος», αλλά οι ψήφοι δεν είναι ισότιμες: η σημασία της σελίδας που ψηφίζει μεταφέρεται στην ψήφο (Brin &amp; Page, 1998).'],
+     ['Δεν αξίζει: όλοι οι σύνδεσμοι μετρούν το ίδιο',0,'Οι σύνδεσμοι σταθμίζονται με τη σημασία της σελίδας προέλευσης.'],
+     ['Επειδή οι εφημερίδες πληρώνουν τη Google',0,'Η κατάταξη δεν αγοράζεται. Η αξία του συνδέσμου προκύπτει από τη σημασία της σελίδας που τον δίνει.']]}
+  ]},
+{ badge:'SEM', q:'Τι είναι το Search Engine Marketing;',
+  intro:'Πληρωμένη διαφήμιση στις μηχανές αναζήτησης, για την απόκτηση επισκεψιμότητας. Για τους Chaffey και Ellis-Chadwick (2019), ο όρος καλύπτει και το SEO· εδώ εννοούμε κυρίως τις πληρωμένες διαφημίσεις.',
+  acts:[
+   {t:'figs', title:'Πληρωμένα και οργανικά αποτελέσματα', items:[
+     ['img/serp-anatomy.webp','Η ανατομία της σελίδας αποτελεσμάτων (SERP): πληρωμένες θέσεις γύρω από τα οργανικά αποτελέσματα. Η εικόνα δείχνει παλαιότερη έκδοση του περιβάλλοντος.'],
+     ['img/serp-laptop.webp','Ελληνικό παράδειγμα: διαφημίσεις με την ένδειξη «Διαφήμιση» για την αναζήτηση «λάπτοπ».'],
+     ['img/serp-greek.webp','Ελληνική σελίδα αποτελεσμάτων με πληρωμένες και οργανικές θέσεις. Η εικόνα δείχνει παλαιότερη έκδοση του περιβάλλοντος.'],
+     ['img/platforms.webp','Οι πλατφόρμες SEM: Yahoo!/Bing, Yandex, Baidu. Το Google AdWords έγινε Google Ads στις 24 Ιουλίου 2018 (Google, 2018).']]},
+   {t:'reveal', title:'Πώs δουλεύει το sponsored search', cards:[
+     ['Ποιοι συμμετέχουν;','Τρεις πλευρές: ο διαφημιζόμενος, η μηχανή αναζήτησης και ο χρήστης. Οι στόχοι τους αλληλοϋποστηρίζονται (Jansen &amp; Mullen, 2008).'],
+     ['Πώς κρίνεται η σειρά;','Οι διαφημιζόμενοι κάνουν προσφορές σε λέξεις-κλειδιά. Μια ηλεκτρονική δημοπρασία ορίζει τη σειρά. Το συνηθέστερο μοντέλο πληρωμής: pay-per-click (PPC).'],
+     ['Λίγη ιστορία','Η GoTo.com δημιούργησε την πρώτη δημοπρασία sponsored search. Μετονομάστηκε σε Overture το 2001 και εξαγοράστηκε από τη Yahoo! το 2003.']]},
+   {t:'mcq', q:'Πώς ξεχωρίζει ο χρήστης τις διαφημίσεις από τα οργανικά αποτελέσματα;', o:[
+     ['Από την ένδειξη «Χορηγούμενο» (Sponsored)',1,'Η σήμανση είναι υποχρεωτική. Το CTR των διαφημίσεων είναι χαμηλότερο από του SEO, αλλά οι διαφημίσεις είναι πολύ αποτελεσματικές, γιατί στηρίζονται στην πρόθεση αναζήτησης.'],
+     ['Δεν ξεχωρίζουν με κανέναν τρόπο',0,'Οι διαφημίσεις φέρουν πάντα σήμανση «Χορηγούμενο» ή «Διαφήμιση».'],
+     ['Οι διαφημίσεις εμφανίζονται μόνο στο κάτω μέρος της σελίδας',0,'Συνήθως καταλαμβάνουν τις κορυφαίες θέσεις, πάνω από τα οργανικά. Η διάκριση γίνεται με τη σήμανση.']]}
+  ]},
+{ badge:'Θέση & αξία', q:'Είναι η πρώτη θέση πάντα η καλύτερη;',
+  intro:'Οι Ghose και Yang (2009) ανέλυσαν τις διαφημίσεις ενός μεγάλου λιανέμπορου στη Google. Το συμπέρασμα έχει ενδιαφέρον για κάθε διαφημιζόμενο.',
+  acts:[
+   {t:'reveal', title:'Τι έδειξε η έρευνα', cards:[
+     ['CTR και μετατροπές','Οι πιο προβεβλημένες θέσεις έχουν υψηλότερο CTR. Το ποσοστό μετατροπών είναι υψηλότερο στην κορυφή και μειώνεται όσο πέφτει η θέση.'],
+     ['Κέρδος','Η πρώτη θέση δεν είναι πάντα η πιο κερδοφόρα: συχνά τα κέρδη είναι υψηλότερα στις μεσαίες θέσεις, όπου το κόστος ανά κλικ είναι χαμηλότερο.'],
+     ['Το συμπέρασμα','Ο στόχος δεν είναι η πρώτη θέση. Ο στόχος είναι η θέση με τη μεγαλύτερη απόδοση για την επιχείρηση.']]},
+   {t:'figs', title:'Τα οφέλη του PPC', items:[
+     ['img/ppc-benefits.webp','Άμεση επισκεψιμότητα, εύκολη στόχευση, πληρωμή ανά απόδοση, πλήρης έλεγχος και εύκολη μέτρηση (Ryan, 2021).']]},
+   {t:'mcq', q:'Ένας πελάτης απαιτεί «πάντα πρώτη θέση» στις διαφημίσεις. Τι του εξηγείτε;', o:[
+     ['Η πρώτη θέση κοστίζει περισσότερο ανά κλικ και συχνά τα κέρδη είναι υψηλότερα σε μεσαίες θέσεις',1,'Στόχος είναι η θέση με τη μεγαλύτερη απόδοση, όχι το γόητρο της κορυφής (Ghose &amp; Yang, 2009).'],
+     ['Έχει δίκιο: η πρώτη θέση είναι πάντα η πιο κερδοφόρα',0,'Η έρευνα δείχνει το αντίθετο: το υψηλό κόστος της κορυφής συχνά τρώει το κέρδος.'],
+     ['Η θέση δεν επηρεάζει καθόλου τα αποτελέσματα',0,'Επηρεάζει το CTR και τις μετατροπές. Το ζήτημα είναι η σχέση κόστους και απόδοσης ανά θέση.']]}
+  ]},
+{ badge:'Δημοπρασία', q:'Πώς δουλεύουν η δημοπρασία και το Ad Rank;',
+  intro:'Σε κάθε αναζήτηση γίνεται μια δημοπρασία σε κλάσματα δευτερολέπτου. Κρίνει αν θα εμφανιστούν διαφημίσεις, ποιες και με ποια σειρά (Google, 2026a).',
+  acts:[
+   {t:'reveal', title:'Οι κανόνες της δημοπρασίας', cards:[
+     ['Δημοπρασία δεύτερης τιμής (GSP)','Οι θέσεις δίνονται με φθίνουσα σειρά. Κάθε διαφημιζόμενος πληρώνει περίπου την προσφορά του επόμενου, όχι τη δική του (Edelman et al., 2007).'],
+     ['Τι είναι το Ad Rank;','Σύνολο τιμών που κρίνει αν και πού θα εμφανιστεί η διαφήμιση. Παράγοντες: προσφορά, ποιότητα διαφήμισης και σελίδας, όρια (thresholds), ανταγωνισμός, πλαίσιο αναζήτησης και assets.'],
+     ['Ο ρόλος της ποιότητας','Με πολύ σχετικές λέξεις-κλειδιά και διαφημίσεις κερδίζετε υψηλότερη θέση με χαμηλότερη τιμή, ακόμη κι αν οι ανταγωνιστές προσφέρουν περισσότερα (Google, 2026a).']]},
+   {t:'video', title:'Βίντεο: Τι είναι το Ad Rank;', src:'Surfside PPC (YouTube)', url:'https://www.youtube.com/watch?v=H4ODaYQOGN0', ask:'Καταγράψτε τους παράγοντες του Ad Rank που αναφέρονται. Πώς κερδίζει κανείς υψηλότερη θέση χωρίς μεγαλύτερη προσφορά;'},
+   {t:'htm', title:'Η δημοπρασία σε αριθμούς (απλοποιημένο μοντέλο)', hint:'Ad Rank = μέγιστη προσφορά × Quality Score. Η πραγματική δημοπρασία έχει περισσότερους παράγοντες (Google, 2026a).', body:'<table class="auction"><thead><tr><th>Διαφημιζόμενος</th><th>Μέγιστο bid</th><th>Quality Score</th><th>Ad Rank</th><th>Πραγματικό CPC</th></tr></thead><tbody><tr class="win"><td>Διαφημιζόμενος 1</td><td>2,00 €</td><td>10</td><td>20</td><td>16 / 10 + 0,01 = 1,61 €</td></tr><tr><td>Διαφημιζόμενος 2</td><td>4,00 €</td><td>4</td><td>16</td><td>12 / 4 + 0,01 = 3,01 €</td></tr><tr><td>Διαφημιζόμενος 3</td><td>6,00 €</td><td>2</td><td>12</td><td>8 / 2 + 0,01 = 4,01 €</td></tr><tr><td>Διαφημιζόμενος 4</td><td>8,00 €</td><td>1</td><td>8</td><td>Το υψηλότερο CPC</td></tr></tbody></table><p class="note" style="margin-top:8px">Πραγματικό CPC = Ad Rank του επόμενου / δικό σας Quality Score + 0,01 € (Geddes, 2014).</p>'},
+   {t:'mcq', q:'Στο παράδειγμα, ποιος κερδίζει την πρώτη θέση: η μεγαλύτερη προσφορά ή το μεγαλύτερο Ad Rank;', o:[
+     ['Το μεγαλύτερο Ad Rank: ο διαφημιζόμενος 1, με προσφορά μόλις 2 € και Quality Score 10',1,'Πληρώνει 1,61 € ανά κλικ, λιγότερα από όλους. Ο διαφημιζόμενος 3, με προσφορά 6 € και Quality Score 2, πληρώνει 4,01 € για την τρίτη θέση.'],
+     ['Η μεγαλύτερη προσφορά: ο διαφημιζόμενος 4, με 8 €',0,'Ο διαφημιζόμενος 4 έχει Ad Rank 8, το χαμηλότερο, και την τελευταία θέση παρά την υψηλότερη προσφορά.'],
+     ['Η σειρά υποβολής των διαφημίσεων',0,'Η σειρά υποβολής δεν μετρά. Κάθε αναζήτηση ενεργοποιεί νέα δημοπρασία με βάση το Ad Rank.']]}
+  ]},
+{ badge:'Quality Score', q:'Τι μετρά ο Δείκτης Ποιότητας;',
+  intro:'Η αξιολόγηση της Google για την ποιότητα και τη συνάφεια λέξεων-κλειδιών και διαφημίσεων, σε κλίμακα 1 έως 10 ανά λέξη-κλειδί (Google, 2026b).',
+  acts:[
+   {t:'reveal', title:'Τα στοιχεία του Quality Score', cards:[
+     ['Τα τρία συστατικά','Αναμενόμενο CTR, συνάφεια διαφήμισης και εμπειρία σελίδας προορισμού. Κάθε στοιχείο βαθμολογείται ως «Πάνω από τον μέσο όρο», «Μέσος όρος» ή «Κάτω από τον μέσο όρο».'],
+     ['Τι ΔΕΝ είναι','Δεν είναι KPI και δεν είναι δεδομένο εισόδου της δημοπρασίας. Είναι διαγνωστικό εργαλείο: δείχνει πού χρειάζεται βελτίωση.'],
+     ['Ποιο σκορ είναι «καλό»;','Λέξεις επωνυμίας: 8-10. Εμπορικές, υψηλής πρόθεσης: 7-9. Χαμηλής πρόθεσης: το 7 αρκεί. Λέξεις ανταγωνιστών: στόχος 3 και πάνω. Ενδεικτικά όρια από την πράξη.']]},
+   {t:'figs', title:'Οι παράγοντες σε διάγραμμα', items:[
+     ['img/qs-diagram.webp','Παλαιότερη εκδοχή των παραγόντων του Quality Score: CTR, συνάφεια, σελίδα προορισμού, στοχευμένη απόδοση και ιστορικό λογαριασμού.']]},
+   {t:'classify', title:'Βελτιώνει το Quality Score ή όχι;', hint:'Έξι ενέργειες, δύο κατηγορίες (Geddes, 2014).', buckets:['Βελτιώνει το Quality Score','Δεν το βελτιώνει'], items:[
+     ['Έρευνα για νέες, πολύ σχετικές λέξεις-κλειδιά.',0,'Η συνάφεια είναι η βάση του δείκτη.'],
+     ['Χωρισμός των λέξεων-κλειδιών σε θεματικές ομάδες διαφημίσεων.',0,'Η οργάνωση ανεβάζει τη συνάφεια λέξης-κλειδιού και διαφήμισης.'],
+     ['Δοκιμές διαφορετικών κειμένων για την ίδια διαφήμιση.',0,'Τα καλύτερα κείμενα ανεβάζουν το αναμενόμενο CTR.'],
+     ['Σύνδεση κάθε ομάδας με σχετική σελίδα προορισμού.',0,'Η εμπειρία πρέπει να είναι συνεπής από τη λέξη-κλειδί έως τη μετατροπή.'],
+     ['Αύξηση του μέγιστου CPC.',1,'Η προσφορά επηρεάζει το Ad Rank, όχι το Quality Score.'],
+     ['Μεγαλύτερος ημερήσιος προϋπολογισμός.',1,'Ο προϋπολογισμός ορίζει πόσο συχνά συμμετέχετε στη δημοπρασία, όχι την ποιότητα.']]},
+   {t:'mcq', q:'Περισσότεροι χρήστες κάνουν κλικ σε μια διαφήμιση. Πώς το ερμηνεύει η Google;', o:[
+     ['Ως ένδειξη ότι η διαφήμιση είναι σχετική και χρήσιμη, με ανταμοιβή υψηλότερη θέση και χαμηλότερο κόστος',1,'Αυτή είναι η λογική του δείκτη: τα κλικ επιβεβαιώνουν τη συνάφεια (Geddes, 2014).'],
+     ['Ως ύποπτη δραστηριότητα που τιμωρείται',0,'Τα πραγματικά κλικ είναι το ζητούμενο. Η Google εντοπίζει μόνο τα ψεύτικα (click fraud).'],
+     ['Δεν την ενδιαφέρει το CTR',0,'Το αναμενόμενο CTR είναι ένα από τα τρία στοιχεία του Quality Score.']]}
+  ]},
+{ badge:'Keywords & RSA', q:'Λέξεις-κλειδιά, αντιστοίχιση και responsive search ads',
+  intro:'Ο τροποποιητής ευρείας αντιστοίχισης (broad match modifier) καταργήθηκε τον Ιούλιο του 2021. Σήμερα υπάρχουν τρεις τύποι αντιστοίχισης (Google, 2026c).',
+  acts:[
+   {t:'match', title:'Τύποι αντιστοίχισης και αρνητικές λέξεις', hint:'Πατήστε έναν όρο και μετά την περιγραφή του.', pairs:[
+     ['Broad match','Η προεπιλογή, χωρίς σύμβολο: αναζητήσεις σχετικές με τη λέξη-κλειδί, ακόμη και χωρίς τους ίδιους όρους. Η μεγαλύτερη εμβέλεια.'],
+     ['Phrase match','Με εισαγωγικά: "παπούτσια τένις". Αναζητήσεις που περιέχουν το νόημα της λέξης-κλειδιού. Μεσαία εμβέλεια.'],
+     ['Exact match','Με αγκύλες: [παπούτσια τένις]. Αναζητήσεις με το ίδιο νόημα ή την ίδια πρόθεση. Η μικρότερη εμβέλεια, ο μεγαλύτερος έλεγχος.'],
+     ['Negative keywords','Εξαιρούν τη διαφήμιση από αναζητήσεις με έναν όρο, π.χ. «μεταχειρισμένο», «επισκευή», «δωρεάν» για κατάστημα με καινούργια laptop.']]},
+   {t:'reveal', title:'RSA και assets', cards:[
+     ['Τα όρια των RSA','Έως 15 τίτλοι (τουλάχιστον 3) και έως 4 περιγραφές (τουλάχιστον 2). Τίτλος έως 30 χαρακτήρες, περιγραφή έως 90. Το Google Ads δοκιμάζει συνδυασμούς και μαθαίνει ποιοι αποδίδουν (Google, 2026d).'],
+     ['Τέλος εποχής για τις ETA','Από τις 30 Ιουνίου 2022 οι expanded text ads δεν δημιουργούνται ούτε τροποποιούνται. Οι υπάρχουσες συνεχίζουν να προβάλλονται.'],
+     ['Assets','Τον Σεπτέμβριο του 2022 οι επεκτάσεις διαφήμισης (ad extensions) μετονομάστηκαν σε assets: sitelinks, callouts, εικόνες, τιμές, lead forms. Η επίδρασή τους μετρά στο Ad Rank (Akabas, 2022).']]},
+   {t:'mcq', q:'Γράφετε τον τίτλο «Δωρεάν Αποστολή σε Όλη την Ελλάδα» (33 χαρακτήρες) σε μια RSA. Τι θα συμβεί;', o:[
+     ['Δεν θα γίνει δεκτός: το όριο του τίτλου είναι 30 χαρακτήρες',1,'Μια συντομότερη εκδοχή χωρά: «Δωρεάν Αποστολή Άνω των 50 €» (28 χαρακτήρες). Οι περιγραφές έχουν όριο 90 χαρακτήρες.'],
+     ['Θα γίνει δεκτός, αλλά με μικρότερη γραμματοσειρά',0,'Το όριο είναι αυστηρό: έως 30 χαρακτήρες ανά τίτλο.'],
+     ['Θα κοπεί αυτόματα στη μέση μιας λέξης',0,'Το σύστημα δεν περικόπτει τίτλους: απλώς δεν δέχεται όσους ξεπερνούν το όριο.']]}
+  ]},
+{ badge:'SEM & SEO', q:'Πώς συνδυάζονται SEM και SEO;',
+  intro:'Για επιτυχημένο και οικονομικό SEM χρειάζεται συνδυασμός με καλά στοιχεία SEO. Οι δύο διαδρομές ξεκινούν από κοινή στρατηγική λέξεων-κλειδιών (Berman &amp; Katona, 2013).',
+  acts:[
+   {t:'figs', title:'Οι δύο διαδρομές', items:[
+     ['img/seo-ppc-flow.webp','Από την ανάλυση της επιχείρησης και τη στρατηγική λέξεων-κλειδιών, δύο παράλληλες διαδρομές: SEO και PPC, με κοινή μέτρηση αποτελεσμάτων.'],
+     ['img/seo-vs-sem.webp','SEO: μη πληρωμένη στρατηγική, με στόχο την οργανική επισκεψιμότητα. SEM: πληρωμένη, με στόχο πληρωμένη και οργανική επισκεψιμότητα (Chaffey &amp; Ellis-Chadwick, 2019).']]},
+   {t:'classify', title:'SEM (PPC) ή SEO;', hint:'Έξι χαρακτηριστικά, δύο στρατηγικές.', buckets:['SEM (PPC)','SEO'], items:[
+     ['Αποτελέσματα σε 1-2 ημέρες.',0,'Η πληρωμένη προβολή ξεκινά σχεδόν αμέσως.'],
+     ['Αποτελέσματα σε 2 εβδομάδες έως 4 μήνες.',1,'Η οργανική κατάταξη χτίζεται αργά.'],
+     ['Ενεργοποίηση και παύση ανά πάσα στιγμή.',0,'Πλήρης έλεγχος της ροής επισκεψιμότητας.'],
+     ['Περισσότερη επισκεψιμότητα χωρίς μεγαλύτερο κόστος ανά κλικ.',1,'Η οργανική επισκεψιμότητα δεν χρεώνεται ανά κλικ.'],
+     ['Εύκολη στόχευση τοπικών αγορών.',0,'Η γεωγραφική στόχευση ορίζεται απευθείας στην καμπάνια.'],
+     ['Πολύ δύσκολο σε ανταγωνιστική αγορά.',1,'Η πρώτη οργανική σελίδα σε ανταγωνιστικούς όρους απαιτεί χρόνο και εμπειρία.']]},
+   {t:'mcq', q:'Τι έδειξε η έρευνα των Berman και Katona (2013) για τη σχέση SEO και πληρωμένης αναζήτησης;', o:[
+     ['Τα δύο κανάλια αλληλεπιδρούν, γι’ αυτό σχεδιάζονται μαζί, όχι χωριστά',1,'Οι χορηγούμενοι σύνδεσμοι δίνουν «δεύτερη ευκαιρία» για κλικ, και το SEO επηρεάζει τον ανταγωνισμό για τις πληρωμένες θέσεις.'],
+     ['Το SEO κάνει περιττή κάθε πληρωμένη διαφήμιση',0,'Η έρευνα δείχνει αλληλεπίδραση, όχι υποκατάσταση: τα δύο κανάλια λειτουργούν μαζί.'],
+     ['Η πληρωμένη αναζήτηση απαγορεύει το SEO',0,'Κανένας περιορισμός δεν υπάρχει. Οι περισσότερες επιχειρήσεις τρέχουν και τα δύο παράλληλα.']]}
+  ]},
+{ badge:'Μετρήσεις', q:'Πώς μετράμε μια καμπάνια αναζήτησης;',
+  intro:'Υποθετικό παράδειγμα: μηνιαία καμπάνια με 20.000 εμφανίσεις, 800 κλικ, κόστος 480 € και 24 πωλήσεις των 60 €, δηλαδή έσοδα 1.440 € (Farris et al., 2010).',
+  acts:[
+   {t:'match', title:'Πέντε δείκτες, πέντε υπολογισμοί', hint:'Πατήστε έναν δείκτη και μετά τον υπολογισμό του στο παράδειγμα.', pairs:[
+     ['CTR','Κλικ / εμφανίσεις × 100: 800 / 20.000 = 4,0%.'],
+     ['Μέσο CPC','Κόστος / κλικ: 480 € / 800 = 0,60 €.'],
+     ['Conversion rate','Μετατροπές / κλικ × 100: 24 / 800 = 3,0%.'],
+     ['CPA','Κόστος / μετατροπές: 480 € / 24 = 20 €.'],
+     ['ROAS','Έσοδα / κόστος: 1.440 € / 480 € = 3,0, δηλαδή 300%.']]},
+   {t:'mcq', q:'Μια καμπάνια τρέχει χωρίς μέτρηση μετατροπών (conversion tracking). Ποιοι δείκτες δεν μπορούν να υπολογιστούν;', o:[
+     ['Το CPA και το ROAS',1,'Χωρίς καταγραφή των μετατροπών δεν υπάρχει ούτε κόστος ανά μετατροπή ούτε απόδοση δαπάνης. Από τα συχνότερα λάθη στις καμπάνιες (Geddes, 2014).'],
+     ['Το CTR και οι εμφανίσεις',0,'Αυτά μετρώνται από την ίδια την πλατφόρμα, χωρίς conversion tracking.'],
+     ['Κανένας: όλα υπολογίζονται αυτόματα',0,'Οι μετατροπές απαιτούν δική σας ρύθμιση. Χωρίς αυτήν, CPA και ROAS μένουν άγνωστα.']]},
+   {t:'mcq', q:'Ποιο από τα παρακάτω είναι συχνό λάθος σε καμπάνιες αναζήτησης;', o:[
+     ['Η αρχική σελίδα ως προορισμός για κάθε διαφήμιση',1,'Ο χρήστης πρέπει να βρει αμέσως αυτό που αναζήτησε. Άλλα συχνά λάθη: μόνο broad match χωρίς negatives, μία ομάδα για όλα, και η πρώτη θέση ως αυτοσκοπός.'],
+     ['Η χρήση αρνητικών λέξεων-κλειδιών',0,'Οι αρνητικές λέξεις-κλειδιά είναι σωστή πρακτική: κόβουν τις άσχετες αναζητήσεις.'],
+     ['Η σύνδεση κάθε ομάδας με σχετική σελίδα προορισμού',0,'Αυτό είναι το ζητούμενο, όχι λάθος: συνεπής εμπειρία από τη λέξη-κλειδί έως τη μετατροπή.']]}
+  ]},
+{ badge:'Απόφαση', q:'Τι θα αποφασίζατε;',
+  intro:'Ένα σενάριο που συνδυάζει όσα προηγήθηκαν: δομή καμπάνιας, negative keywords, θέση και κερδοφορία, και σωστή μέτρηση. Κάθε επιλογή οδηγεί σε διαφορετική συνέχεια.',
+  acts:[
+   {t:'branch', title:'Σενάριο: η πρώτη καμπάνια αναζήτησης ενός αθλητικού e-shop'}
+  ]}
+];
+
+const B = {
+ start:{txt:['Ένα ελληνικό ηλεκτρονικό κατάστημα αθλητικών ειδών ξεκινά την πρώτη του καμπάνια αναζήτησης, με ημερήσιο προϋπολογισμό 15 €. Στόχος: πωλήσεις.','Πώς τη στήνετε;'],
+  ch:[['Έρευνα λέξεων-κλειδιών, θεματικές ομάδες διαφημίσεων, RSA με πολλούς τίτλους και conversion tracking από την αρχή','pilot',2],['Υψηλότατα bids, για να είστε πάντα στην πρώτη θέση','build',1],['Όλες οι λέξεις-κλειδιά broad match σε μία ομάδα, με προορισμό την αρχική σελίδα','buy',0]]},
+ pilot:{fb:'Σωστή βάση: δομή, συνάφεια και μέτρηση. Αυτά στηρίζουν το Quality Score και επιτρέπουν τον υπολογισμό CPA και ROAS.',
+  txt:['Δύο εβδομάδες μετά. Οι όροι αναζήτησης δείχνουν κλικ από αναζητήσεις όπως «δωρεάν παπούτσια» και «επισκευή αθλητικών».','Τι κάνετε;'],
+  ch:[['Προσθέτετε «δωρεάν» και «επισκευή» ως αρνητικές λέξεις-κλειδιά και ελέγχετε τακτικά τους όρους αναζήτησης','end',2,'Η διαφήμιση παύει να εμφανίζεται σε αναζητήσεις χωρίς πρόθεση αγοράς. Το budget πιάνει τόπο.'],['Τα αφήνετε: κάθε κλικ είναι ευπρόσδεκτο','end',0,'Πληρώνετε για κλικ που δεν θα γίνουν ποτέ πωλήσεις. Το CPA ανεβαίνει χωρίς λόγο.'],['Μετατρέπετε τα πάντα σε exact match','end',1,'Οι άσχετες αναζητήσεις κόβονται, μαζί όμως και πολλές σχετικές. Οι αρνητικές λέξεις-κλειδιά είναι το στοχευμένο εργαλείο.']]},
+ buy:{fb:'Χωρίς δομή, οι διαφημίσεις δεν ταιριάζουν με τις αναζητήσεις και η αρχική σελίδα δεν απαντά σε κανένα συγκεκριμένο ερώτημα.',
+  txt:['Το Quality Score των λέξεων-κλειδιών είναι 3-4, τα κλικ ακριβά και οι μετατροπές ελάχιστες.','Τι κάνετε;'],
+  ch:[['Αναδιοργανώνετε σε θεματικές ομάδες, με σχετικές σελίδες προορισμού για καθεμία','end',2,'Η συνάφεια λέξης-κλειδιού, διαφήμισης και σελίδας ανεβάζει το Quality Score και ρίχνει το κόστος ανά κλικ.'],['Ανεβάζετε τα bids για να αντισταθμίσετε τη χαμηλή ποιότητα','end',1,'Κερδίζετε θέσεις, αλλά ακριβά. Η ποιότητα δεν αγοράζεται με υψηλότερη προσφορά.'],['Συμπεραίνετε ότι «οι διαφημίσεις Google δεν δουλεύουν»','end',0,'Το πρόβλημα είναι η δομή της καμπάνιας, όχι το κανάλι.']]},
+ build:{fb:'Η πρώτη θέση κοστίζει. Η έρευνα δείχνει ότι δεν είναι πάντα η πιο κερδοφόρα (Ghose & Yang, 2009).',
+  txt:['Είστε σταθερά πρώτοι, αλλά το CPA βγαίνει 35 €, ενώ το κέρδος ανά πώληση είναι 20 €.','Τι κάνετε;'],
+  ch:[['Μειώνετε τα bids, στοχεύετε κερδοφόρα θέση και βελτιώνετε το Quality Score για φθηνότερα κλικ','end',2,'Η θέση με τη μεγαλύτερη απόδοση δεν είναι η κορυφή. Η ποιότητα κατεβάζει το κόστος χωρίς απώλεια θέσης.'],['Συνεχίζετε πρώτοι: «η κορυφή είναι θέμα κύρους»','end',0,'Κάθε πώληση αφήνει ζημία 15 €. Το κύρος δεν πληρώνει τη ζημία.'],['Σταματάτε εντελώς τις διαφημίσεις αναζήτησης','end',1,'Το κανάλι αποδίδει με σωστή διαχείριση. Το πρόβλημα ήταν η στρατηγική προσφορών, όχι το κανάλι.']]},
+ end:{txt:['Ένας μήνας πέρασε: 20.000 εμφανίσεις, 800 κλικ, κόστος 480 € και 24 πωλήσεις των 60 €.','Τι παρουσιάζετε στον πελάτη;'],
+  ch:[['CTR 4%, CPC 0,60 €, conversion rate 3%, CPA 20 € και ROAS 3:1, με σύγκριση απέναντι στους στόχους','fin',2,'Η πλήρης εικόνα: κάθε δείκτης υπολογισμένος και ερμηνευμένος. Έτσι αποφασίζεται το επόμενο βήμα.'],['Μόνο τα κλικ, που είναι ο πιο εντυπωσιακός αριθμός','fin',1,'Τα κλικ χωρίς κόστος και μετατροπές δεν απαντούν αν η καμπάνια συμφέρει.'],['Υπόσχεστε μόνιμη πρώτη θέση από τον επόμενο μήνα','fin',0,'Η θέση κρίνεται σε κάθε δημοπρασία από το Ad Rank. Κανείς δεν μπορεί να υποσχεθεί μόνιμη πρώτη θέση.']]}
+};
+const VERDICT=['Στήσατε την καμπάνια όπως προτείνει η διάλεξη: δομή και συνάφεια, αρνητικές λέξεις-κλειδιά, θέση με κριτήριο την κερδοφορία και πλήρης μέτρηση.','Η καμπάνια τρέχει, αλλά με κενά στη δομή, στο κόστος ή στη μέτρηση. Δοκιμάστε ξανά με άλλες επιλογές.','Το budget πήγε σε ακριβά ή άσχετα κλικ και κανείς δεν ξέρει αν η καμπάνια συμφέρει. Δοκιμάστε ξανά.'];
+const REFS = ['Aghazadeh, H. and Khoshnevis, M. (2024) Digital marketing technologies. Singapore: Palgrave Macmillan.','Akabas, T. (2022) New tools to create more engaging ads. Available at: https://blog.google/products/ads-commerce/create-engaging-ads/ (Accessed: 13 October 2026).','Berman, R. and Katona, Z. (2013) ‘The role of search engine optimization in search marketing’, Marketing Science, 32(4), pp. 644–651. doi:10.1287/mksc.2013.0783.','Brin, S. and Page, L. (1998) ‘The anatomy of a large-scale hypertextual Web search engine’, Computer Networks and ISDN Systems, 30(1–7), pp. 107–117. doi:10.1016/S0169-7552(98)00110-X.','Chaffey, D. and Ellis-Chadwick, F. (2019) Digital marketing: strategy, implementation and practice. 7th edn. Harlow: Pearson Education.','Edelman, B., Ostrovsky, M. and Schwarz, M. (2007) ‘Internet advertising and the generalized second-price auction: Selling billions of dollars worth of keywords’, American Economic Review, 97(1), pp. 242–259. doi:10.1257/aer.97.1.242.','Enge, E., Spencer, S. and Stricchiola, J. (2023) The art of SEO: mastering search engine optimization. 4th edn. Sebastopol, CA: O’Reilly Media.','Farris, P.W., Bendle, N.T., Pfeifer, P.E. and Reibstein, D.J. (2010) Marketing metrics: the definitive guide to measuring marketing performance. 2nd edn. Upper Saddle River, NJ: Pearson Education.','Geddes, B. (2014) Advanced Google AdWords. 3rd edn. Indianapolis, IN: Sybex/Wiley.','Ghose, A. and Yang, S. (2009) ‘An empirical analysis of search engine advertising: Sponsored search in electronic markets’, Management Science, 55(10), pp. 1605–1622. doi:10.1287/mnsc.1090.1054.','Google (2018) Google AdWords is now Google Ads. Available at: https://support.google.com/google-ads/answer/9028765 (Accessed: 13 October 2026).','Google (2026a) Ad Rank: Definition. Available at: https://support.google.com/google-ads/answer/1752122 (Accessed: 13 October 2026).','Google (2026b) About Quality Score for Search campaigns. Available at: https://support.google.com/google-ads/answer/6167118 (Accessed: 13 October 2026).','Google (2026c) About keyword matching options. Available at: https://support.google.com/google-ads/answer/7478529 (Accessed: 13 October 2026).','Google (2026d) About responsive search ads. Available at: https://support.google.com/google-ads/answer/7684791 (Accessed: 13 October 2026).','Google Search Central (2025a) In-depth guide to how Google Search works. Available at: https://developers.google.com/search/docs/fundamentals/how-search-works (Accessed: 13 October 2026).','Google Search Central (2025b) A guide to Google Search ranking systems. Available at: https://developers.google.com/search/docs/appearance/ranking-systems-guide (Accessed: 13 October 2026).','Hamdan, A. and Aldhaen, E.S. (eds) (2024) Artificial intelligence and transforming digital marketing. Cham: Springer (Studies in Systems, Decision and Control, 487).','Jansen, B.J. and Mullen, T. (2008) ‘Sponsored search: an overview of the concept, history, and technology’, International Journal of Electronic Business, 6(2), pp. 114–131. doi:10.1504/IJEB.2008.018068.','McDonald, M., Wilson, H. and Chaffey, D. (2024) Marketing plans: profitable strategies in the digital age. 9th edn. Hoboken, NJ: Wiley.','Niininen, O. (ed.) (2022) Contemporary issues in digital marketing. London: Routledge.','Palmatier, R.W. and Sridhar, S. (2021) Marketing strategy: based on first principles and data analytics. 2nd edn. London: Red Globe Press.','Ryan, D. (2021) Understanding digital marketing: a complete guide to engaging customers and implementing successful digital campaigns. 5th edn. London: Kogan Page.'];
+
+/* ---------------- state ---------------- */
+const KEY='dma4-progress';
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+pts+' από '+max+' πόντους</span>');
+  const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+
+/* ---------------- activities ---------------- */
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+S.done[id]+' από '+m+' πόντους</span>'); const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Ανακαλύψτε'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Πατήστε για την απάντηση</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Πατήστε για την απάντηση';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Ερώτηση'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Σωστά.</b> ':'<b>Όχι ακριβώς.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Σωστή απάντηση:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Επιλέξτε πρώτα έναν όρο από την αριστερή στήλη.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Σωστά.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Δεν ταιριάζει.</b> Η περιγραφή αυτή ανήκει σε άλλον όρο. Δοκιμάστε ξανά.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Ταξινόμηση'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Επόμενη κάρτα'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Κάρτα '+(k+1)+' από '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Σωστά.</b> ':'<b>Όχι.</b> Η σωστή κατηγορία είναι «'+a.buckets[it[1]]+'». ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Σενάριο αποφάσεων'); box.append(el('p','note','Υποθετικό σενάριο. Η επιχείρηση και τα γεγονότα δεν είναι πραγματικά.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο. Πατήστε «Προσπαθήστε ξανά» για να δείτε πού οδηγούν οι άλλες επιλογές.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Καλή επιλογή.':prev.p===1?'Μερική λύση.':'Ριψοκίνδυνη επιλογή.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Απολογισμός</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Απόφαση '+step+' από 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Βίντεο');
+  const id=(a.url.match(/[?&]v=([\w-]+)/)||[])[1];
+  if(id){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Βίντεο: '+a.src+'" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  const l=el('a',null,'Αν το βίντεο δεν φορτώνει, ανοίξτε το στο YouTube (Πηγή: '+a.src+').');
+  l.href=a.url; l.target='_blank'; l.rel='noopener'; l.style.cssText='color:var(--blue);font-size:.9rem';
+  box.append(l, el('div','story','<p><b>Κατά την παρακολούθηση:</b> '+a.ask+'</p>')); return box;}
+
+function figs(a){const box=shell(a,'Εικόνες'); const g=el('div','figs');
+  a.items.forEach(it=>{const f=el('figure'); const im=el('img'); im.src=it[0]; im.alt=it[1].replace(/<[^>]*>/g,''); im.loading='lazy';
+    im.onclick=()=>{const o=el('button','lightbox'); o.setAttribute('aria-label','Κλείσιμο μεγέθυνσης'); const z=el('img'); z.src=it[0]; z.alt=im.alt; o.append(z); o.onclick=()=>o.remove(); document.body.append(o); o.focus();};
+    f.append(im, el('figcaption',null,it[1])); g.append(f);});
+  box.append(el('p','hint','Πατήστε μια εικόνα για μεγέθυνση.'), g); return box;}
+
+function htm(a){const box=shell(a,'Παράδειγμα'); box.append(el('div','tablewrap',a.body)); return box;}
+
+const R={reveal,mcq,match,classify,branch,video,figs,htm};
+
+/* ---------------- pages ---------------- */
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Προηγούμενη'); p.disabled=i===0; p.onclick=()=>open(i-1);
+  const x=el('button','btn',i<U.length-1?'Επόμενη ερώτηση →':'Ανακεφαλαίωση →'); x.onclick=()=>open(i+1); n.append(p,x); return n;}
+function open(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Ερώτηση '+(i+1)+' από '+U.length+' · περίπου 4 λεπτά</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Ανακεφαλαίωση</div><h2>Τι κρατάμε από τη διάλεξη;</h2><p>Συγκεντρώσατε '+pts+' από '+TOTAL+' πόντους. Κερδίζετε σήμα όταν απαντήσετε όλες τις δραστηριότητες μιας ερώτησης. Το σήμα γίνεται χρυσό στο 80% και άνω.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Σήματα')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Σύνοψη'),el('ul','plain','<li><b>Μηχανές αναζήτησης:</b> ανιχνεύουν, ευρετηριάζουν και κατατάσσουν σελίδες. Η οργανική κατάταξη δεν αγοράζεται.</li><li><b>SEM:</b> πληρωμένη προβολή στα αποτελέσματα αναζήτησης, με βάση τις λέξεις-κλειδιά και την πρόθεση του χρήστη.</li><li><b>Δημοπρασία:</b> η θέση εξαρτάται από το Ad Rank, όχι μόνο από την προσφορά. Η ποιότητα μειώνει το κόστος.</li><li><b>Μέτρηση:</b> CTR, CPC, conversion rate και CPA δείχνουν αν η καμπάνια πετυχαίνει τους στόχους της.</li>')); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Σύνδεση με την αξιολόγηση'),el('ul','plain','<li>Αξιολόγηση 1 (70%): Αν επιλέξετε το Google, περιγράψτε στο σχέδιο 6 μηνών τις λέξεις-κλειδιά, τους τύπους αντιστοίχισης και τις αρνητικές λέξεις-κλειδιά.</li><li>Ορίστε προϋπολογισμό και στόχους για CTR, CPC και conversion rate.</li><li>Αξιολόγηση 2 (30%): Δείξτε με screenshots τη διαφήμιση RSA, τα assets και τις μετρήσεις του Google Ads, σε τουλάχιστον 10 διαφάνειες.</li><li>Συνδυάστε τα δεδομένα του Google Ads με το Google Analytics και ερμηνεύστε τους δείκτες, όπως στο παράδειγμα της διάλεξης.</li>')); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Προετοιμασία για τη δραστηριότητα'),el('ul','plain','<li>Επιλέξτε μια ελληνική επιχείρηση με ηλεκτρονικό κατάστημα και δουλέψτε σε ομάδες.</li><li>Γράψτε 5 λέξεις-κλειδιά και ορίστε τον τύπο αντιστοίχισης για καθεμία. Προτείνετε 3 αρνητικές λέξεις-κλειδιά.</li><li>Γράψτε 3 τίτλους (έως 30 χαρακτήρες) και 2 περιγραφές (έως 90 χαρακτήρες) για μια responsive search ad.</li><li>Υπολογίστε CTR, CPC και conversion rate για 10.000 εμφανίσεις, 300 κλικ, κόστος 240 € και 9 πωλήσεις.</li>')); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'Βιβλιογραφικές αναφορές'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Πίσω στις ερωτήσεις'); p.onclick=()=>open(U.length-1);
+  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>open(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Ανακεφαλαίωση και σήματα</span>'); b.onclick=()=>open(U.length); $('#rail').append(b);}
+open(Math.min(S.cur||0,U.length));
+</script>
+
+</body></html>

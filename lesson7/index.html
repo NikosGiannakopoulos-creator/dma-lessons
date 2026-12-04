@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Social Media Strategy: Διαδραστικό Μάθημα</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of ten questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.videowrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.videowrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.figs img{width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in}
+.figs figcaption{font-size:.84rem;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(10,14,25,.88);display:grid;place-items:center;padding:20px;z-index:50;cursor:zoom-out;border:0}
+.lightbox img{max-width:min(96vw,1100px);max-height:88vh;width:auto;height:auto;border-radius:10px;background:#fff}
+.playcard{display:flex;gap:14px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;text-decoration:none}
+.playcard:hover{border-color:var(--blue)}
+.playcard .pb{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:1.2rem}
+.playcard small{color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.auction{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.auction th,.auction td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+.auction td:first-child{text-align:left}
+.auction th{background:var(--soft);font-family:var(--display)}
+.auction .win td{background:var(--ok-soft);font-weight:600}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Marketing Analytics · BA (Hons) Marketing Management · Διάλεξη 7</div>
+      <h1>Social Media Strategy</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>πόντοι από <span id="max">0</span></small></div>
+      <div><b id="bdg">0/10</b><small>σήματα</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Ερωτήσεις μαθήματος"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+/* ---------------- content ---------------- */
+const U = [
+{ badge:'Social media', q:'Τι είναι τα social media και τι πετυχαίνουν;',
+  intro:'Διαδικτυακές εφαρμογές του Web 2.0 που επιτρέπουν τη δημιουργία και την ανταλλαγή περιεχομένου από τους χρήστες (user generated content) (Kaplan &amp; Haenlein, 2010).',
+  acts:[
+   {t:'reveal', title:'Σκεφτείτε πρώτα, μετά ανοίξτε', cards:[
+     ['Τι ανταλλάσσουν οι χρήστες;','Μηνύματα, φωτογραφίες, βίντεο και σχόλια. Μέσω αυτών ένας χρήστης μπορεί να επηρεάσει άλλους χρήστες.'],
+     ['Ποιος είναι ο στόχος;','Κατά τον Jay Baer, να γίνουν οι πελάτες «εθελοντικός στρατός μάρκετινγκ»: οι ικανοποιημένοι πελάτες προωθούν την επωνυμία με αναρτήσεις και συστάσεις (earned media).'],
+     ['Γιατί ενδιαφέρουν το μάρκετινγκ;','Δίνουν πολλούς τρόπους προσέγγισης του κοινού και ενίσχυσης της αφοσίωσής του (Appel et al., 2020).']]},
+   {t:'match', title:'Πέντε πράγματα που πετυχαίνουμε', hint:'Πατήστε έναν στόχο και μετά το τι περιλαμβάνει (Tuten &amp; Solomon, 2018).', pairs:[
+     ['Αναγνωρισιμότητα','Ενίσχυση του brand awareness και περισσότερες αναφορές (mentions) στα μέσα.'],
+     ['Πωλήσεις','Προσέλκυση επισκεψιμότητας, δημιουργία leads και αύξηση των εσόδων.'],
+     ['Αφοσίωση','Ενίσχυση του brand engagement και δημιουργία κοινότητας από fans και followers.'],
+     ['Εξυπηρέτηση','Αποτελεσματική εξυπηρέτηση πελατών μέσα από τα social media (social customer service).'],
+     ['Ακρόαση (listening)','Παρακολούθηση της άποψης του κοινού για την επωνυμία.']]},
+   {t:'mcq', q:'Τι σημαίνει στην πράξη το «volunteer marketing army» του Jay Baer;', o:[
+     ['Οι ικανοποιημένοι πελάτες προωθούν εθελοντικά την επωνυμία, με αναρτήσεις και συστάσεις',1,'Αυτό είναι earned media: δημοσιότητα που κερδίζεται, δεν αγοράζεται.'],
+     ['Η επιχείρηση προσλαμβάνει εθελοντές για να γράφουν σχόλια',0,'Τα πληρωμένα ή σκηνοθετημένα σχόλια δεν είναι earned media και βλάπτουν την αξιοπιστία.'],
+     ['Οι υπάλληλοι υποχρεώνονται να κοινοποιούν κάθε post',0,'Η εθελοντική προώθηση έρχεται από την ικανοποίηση των πελατών, όχι από υποχρέωση.']]}
+  ]},
+{ badge:'Στρατηγική', q:'Ποια ερωτήματα απαντά μια στρατηγική social media;',
+  intro:'Η επιχείρηση δεν χρειάζεται να είναι παντού. Χρειάζεται σχέδιο για το κοινό και τους στόχους της (Tuten &amp; Solomon, 2018).',
+  acts:[
+   {t:'video', title:'Βίντεο: Σχέδιο στρατηγικής για τα social media', src:'HubSpot Marketing (YouTube)', url:'https://www.youtube.com/watch?v=VS0Sao1oHlw', ask:'Σημειώστε τα βήματα του σχεδίου. Ποια βήματα αντιστοιχούν στα πέντε ερωτήματα της στρατηγικής;'},
+   {t:'match', title:'Οι τέσσερις διαστάσεις του στρατηγικού social media marketing', hint:'Πατήστε μια διάσταση και μετά το εύρος της (Felix et al., 2017).', pairs:[
+     ['Εύρος (scope)','Από τη μονόδρομη επικοινωνία (defenders) έως τη συνεργασία με πολλούς ενδιαφερόμενους (explorers).'],
+     ['Κουλτούρα (culture)','Από τη συντηρητική προσέγγιση (conservatism) έως την ανοιχτή και ευέλικτη (modernism).'],
+     ['Δομή (structure)','Από ένα κεντρικό τμήμα (hierarchies) έως τη συμμετοχή όλου του οργανισμού (networks).'],
+     ['Διακυβέρνηση (governance)','Από αυστηρούς κανόνες (autocracy) έως την απουσία κανόνων (anarchy).']]},
+   {t:'mcq', q:'Ποια είναι τα πέντε ερωτήματα μιας στρατηγικής social media (Tuten &amp; Solomon, 2018);', o:[
+     ['Κοινό, στόχοι, κανάλια, περιεχόμενο και χρονισμός',1,'Ποιο είναι το κοινό, τι επιδιώκουμε, πού θα έχουμε παρουσία, τι θα μοιραστούμε και πότε.'],
+     ['Budget, λογότυπο, χρώματα, γραμματοσειρές και hashtags',0,'Αυτά είναι εργαλεία εκτέλεσης. Η στρατηγική ξεκινά από το κοινό, τους στόχους, τα κανάλια, το περιεχόμενο και τον χρονισμό.'],
+     ['Μόνο ένα: πόσους followers θέλουμε',0,'Οι followers δεν είναι στρατηγική. Τα πέντε ερωτήματα καλύπτουν κοινό, στόχους, κανάλια, περιεχόμενο και χρονισμό.']]}
+  ]},
+{ badge:'Buyer persona', q:'Ποιος είναι ο ιδανικός πελάτης;',
+  intro:'Το buyer persona είναι ένα ημιφανταστικό προφίλ που αναπαριστά τον ιδανικό πελάτη. Βασίζεται σε έρευνα αγοράς και σε πραγματικά δεδομένα πελατών (Chaffey &amp; Ellis-Chadwick, 2019).',
+  acts:[
+   {t:'reveal', title:'Τα βασικά του persona', cards:[
+     ['Ποια κριτήρια περιλαμβάνει;','Δημογραφικά (φύλο, ηλικία, περιοχή, εισόδημα), επάγγελμα και online συμπεριφορά: ενδιαφέροντα και ιστοσελίδες που επισκέπτεται.'],
+     ['Πόσα προφίλ χρειάζονται;','Συχνά περισσότερα από ένα, ανάλογα με το προϊοντικό μείγμα. Κάθε προφίλ χρειάζεται διαφορετική προσέγγιση, και το προφίλ αλλάζει στον χρόνο.'],
+     ['Πού χρησιμεύει;','Με βάση το προφίλ, η επιχείρηση επιλέγει κανάλια, δημιουργεί το κατάλληλο περιεχόμενο και στοχεύει σωστά τις πληρωμένες καμπάνιες.']]},
+   {t:'figs', title:'Οι ερωτήσεις εκκίνησης', items:[
+     ['img/persona-questions.webp','Έξι ομάδες ερωτήσεων για το buyer persona: προσωπικά, επαγγελματικά, στόχοι, πού βρίσκονται, αξίες και φόβοι, αρνητικά στοιχεία.']]},
+   {t:'mcq', q:'Τι είναι το «αρνητικό προφίλ» (negative persona);', o:[
+     ['Οι πελάτες που δεν θέλουμε, π.χ. όσοι δεν έχουν επαρκές budget',1,'Το αρνητικό προφίλ γλιτώνει δαπάνη: αποκλείει κοινό που δεν θα γίνει ποτέ καλός πελάτης.'],
+     ['Οι πελάτες που γράφουν αρνητικές κριτικές',0,'Οι κριτικές αφορούν τη διαχείριση φήμης. Το αρνητικό προφίλ περιγράφει ποιους δεν στοχεύουμε.'],
+     ['Ένα προφίλ με λάθος δεδομένα',0,'Το αρνητικό προφίλ είναι σκόπιμο εργαλείο, όχι σφάλμα στα δεδομένα.']]}
+  ]},
+{ badge:'Έρευνα κοινού', q:'Πώς συλλέγουμε στοιχεία για το persona;',
+  intro:'Το προφίλ χτίζεται με δεδομένα: ποιοι αγοράζουν, τι δείχνουν τα analytics, τι κάνουν οι ανταγωνιστές και τι χρειάζονται οι πελάτες.',
+  acts:[
+   {t:'video', title:'Βίντεο: Πώς δημιουργούμε ένα buyer persona', src:'HubSpot Marketing (YouTube)', url:'https://www.youtube.com/watch?v=v6EWN4EjHM0', ask:'Καταγράψτε ποιες πηγές πληροφοριών προτείνονται. Συμπληρώστε ένα persona για τον personal trainer του παραδείγματος.'},
+   {t:'match', title:'Τέσσερις πηγές και έννοιες', hint:'Πατήστε μια πηγή και μετά το τι δίνει.', pairs:[
+     ['Όσοι ήδη αγοράζουν','Στοιχεία από αγορές και conversions στο site: περιοχή, ηλικία και αξία καλαθιού.'],
+     ['Analytics','Το Google Analytics 4 και τα insights του Meta Business Suite δίνουν δεδομένα και για κοινό που δεν έχει αγοράσει ακόμη (Sandberg, 2020).'],
+     ['Ανταγωνιστές','Ποια κοινά στοχεύουν και ποιοι αλληλεπιδρούν με τα posts και τις διαφημίσεις τους.'],
+     ['Χαρακτηριστικό και όφελος','Το feature περιγράφει τι κάνει το προϊόν. Το benefit δείχνει πώς κάνει τη ζωή του πελάτη ευκολότερη.']]},
+   {t:'mcq', q:'Ένας personal trainer έχει ιδανικές πελάτισσες γυναίκες 30-40 ετών, νέες μητέρες, στην ίδια πόλη. Πού επενδύει;', o:[
+     ['Στα κανάλια όπου βρίσκεται αυτό το κοινό, π.χ. Facebook, και όχι σε άλλα, π.χ. Snapchat',1,'Το persona καθοδηγεί κανάλια, περιεχόμενο και στόχευση των πληρωμένων καμπανιών.'],
+     ['Σε όλα τα κανάλια εξίσου, για σιγουριά',0,'Οι πόροι είναι περιορισμένοι. Το persona δείχνει πού αξίζει η επένδυση.'],
+     ['Μόνο σε έντυπες αφίσες στα γυμναστήρια',0,'Το κοινό του είναι online. Το persona δείχνει σε ποια ψηφιακά κανάλια.']]}
+  ]},
+{ badge:'SMART goals', q:'Πώς διατυπώνουμε στόχους που μετριούνται;',
+  intro:'Ο Doran (1981) πρότεινε πέντε κριτήρια. Με αυτά ο στόχος γίνεται σαφής, μετρήσιμος και χρονικά ορισμένος.',
+  acts:[
+   {t:'match', title:'Τα πέντε κριτήρια SMART', hint:'Πατήστε ένα γράμμα και μετά την ερώτηση ελέγχου του.', pairs:[
+     ['S (Specific)','Τι ακριβώς θέλουμε να πετύχουμε;'],
+     ['M (Measurable)','Με ποιον δείκτη θα το μετρήσουμε;'],
+     ['A (Assignable / Achievable)','Ποιος θα το υλοποιήσει; Είναι εφικτό;'],
+     ['R (Realistic / Relevant)','Είναι ρεαλιστικό με τους πόρους; Συνδέεται με τους στόχους της επιχείρησης;'],
+     ['T (Time-related / Time-bound)','Μέχρι πότε θα επιτευχθεί;']]},
+   {t:'mcq', q:'SMART goal: «Σε 3 μήνες, +50% συνδρομητές email, με μεγαλύτερο προϋπολογισμό Facebook στα αποδοτικά posts». Με 2.000 συνδρομητές σήμερα, ποιος είναι ο μηνιαίος ρυθμός;', o:[
+     ['Περίπου 333 νέοι συνδρομητές τον μήνα, για να φτάσουμε τους 3.000',1,'Στόχος: 1.000 νέοι συνδρομητές σε 3 μήνες. Ο στόχος είναι συγκεκριμένος, μετρήσιμος, εφικτός (+40% το προηγούμενο τρίμηνο), σχετικός και χρονικά ορισμένος.'],
+     ['50 νέοι συνδρομητές τον μήνα',0,'Το +50% σε 2.000 σημαίνει 1.000 νέους συνδρομητές συνολικά, δηλαδή περίπου 333 τον μήνα.'],
+     ['Δεν υπολογίζεται από τα στοιχεία',0,'Υπολογίζεται: 2.000 × 50% = 1.000 νέοι σε 3 μήνες, άρα περίπου 333 τον μήνα.']]},
+   {t:'mcq', q:'Ποιος είναι ο βασικός στόχος των οργανικών social media posts, στον πίνακα στόχων ανά κανάλι;', o:[
+     ['Engagement, με δευτερεύοντα στόχο το social proof',1,'Τα conversions είναι βασικός στόχος άλλων καναλιών, όπως τα Google Search Ads και το email. Το Meta Ads Manager έχει έξι στόχους από το 2022 (Liu, 2021).'],
+     ['Μόνο άμεσες πωλήσεις',0,'Οι πωλήσεις είναι βασικός στόχος των διαφημίσεων. Τα οργανικά posts χτίζουν αφοσίωση και κοινωνική απόδειξη.'],
+     ['Κανένας: τα posts δεν έχουν στόχο',0,'Κάθε κανάλι έχει βασικό και δευτερεύοντα στόχο. Για τα posts: engagement και social proof.']]}
+  ]},
+{ badge:'KPIs', q:'Με ποιους δείκτες μετράμε τα social media;',
+  intro:'Τα KPIs συνδέονται με τους στόχους που ορίστηκαν ως SMART goals. Τρεις οικογένειες: engagement, reach και conversions (Farris et al., 2010).',
+  acts:[
+   {t:'classify', title:'Engagement, reach ή conversions;', hint:'Έξι δείκτες, τρεις οικογένειες.', buckets:['Engagement','Reach','Conversions'], items:[
+     ['Likes, comments και shares.',0,'Αντιδράσεις του κοινού: ο πυρήνας της αφοσίωσης.'],
+     ['Brand mentions και profile visits.',0,'Αναφορές και επισκέψεις στο προφίλ: αλληλεπίδραση με την επωνυμία.'],
+     ['Αριθμός fans ή followers.',1,'Μέγεθος κοινού: πόσο μακριά μπορεί να φτάσει το περιεχόμενο.'],
+     ['Impressions και επισκέψεις στο site από τα social.',1,'Πόσο διαδόθηκαν τα posts και πόση επισκεψιμότητα έφεραν.'],
+     ['Sales, leads και sign-ups.',2,'Άμεσα και έμμεσα έσοδα: οι ενέργειες αξίας.'],
+     ['Add to carts και initiate checkouts.',2,'Πρόθεση αγοράς: βήματα πριν από την πώληση.']]},
+   {t:'match', title:'Υπολογισμοί σε μια καμπάνια Instagram', hint:'Κόστος 400 €, 20.000 impressions, 300 clicks, 12 αγορές. Πατήστε τον δείκτη και μετά τον υπολογισμό.', pairs:[
+     ['CTR','300 / 20.000 × 100 = 1,5%.'],
+     ['CPC','400 € / 300 = 1,33 €.'],
+     ['Conversion rate','12 / 300 × 100 = 4%.'],
+     ['Κόστος ανά conversion','400 € / 12 = 33,33 €.']]},
+   {t:'mcq', q:'Συγκρίνετε το engagement rate δύο πλατφορμών. Τι πρέπει να προσέξετε;', o:[
+     ['Ο δείκτης υπολογίζεται διαφορετικά ανά πλατφόρμα: δηλώνουμε πάντα τον τύπο που χρησιμοποιούμε',1,'Χωρίς κοινό τύπο, η σύγκριση παραπλανά. Σε κάθε αναφορά γράφουμε πώς υπολογίστηκε ο δείκτης.'],
+     ['Τίποτα: ο δείκτης είναι παντού ίδιος',0,'Κάθε πλατφόρμα ορίζει διαφορετικά τις αλληλεπιδράσεις και τη βάση του κλάσματος.'],
+     ['Το engagement rate δεν συγκρίνεται ποτέ',0,'Συγκρίνεται, αρκεί να χρησιμοποιηθεί ο ίδιος τύπος και στα δύο μεγέθη.']]}
+  ]},
+{ badge:'Ανταγωνισμός', q:'Πώς γίνεται η ανάλυση ανταγωνισμού;',
+  intro:'Σχεδόν κάθε online επιχείρηση έχει ανταγωνιστές: παλιούς, με ισχυρή κοινότητα, και νέους που διεκδικούν μερίδιο (Chaffey &amp; Ellis-Chadwick, 2019).',
+  acts:[
+   {t:'reveal', title:'Τα τρία βήματα', cards:[
+     ['Βήμα 1: Αναγνώριση','Ποιοι έχουν παρουσία στα social media; Αναζητήστε τα προϊόντα σας στη Google και επισκεφθείτε τα websites: οδηγούν στις σελίδες τους.'],
+     ['Βήμα 2: Συλλογή','Αρχείο Excel ανά ανταγωνιστή: κανάλια, fan base, συχνότητα δημοσιεύσεων, engagement rate, hashtags και συνεργασίες με influencers.'],
+     ['Βήμα 3: Ανάλυση','Ποιοτικά στοιχεία: ύφος απαντήσεων, ποιους ακολουθούν, συνέπεια στις δημοσιεύσεις και μείγμα περιεχομένου.']]},
+   {t:'classify', title:'Ποσοτικό ή ποιοτικό στοιχείο;', hint:'Έξι στοιχεία, δύο βήματα της ανάλυσης.', buckets:['Βήμα 2: ποσοτικό','Βήμα 3: ποιοτικό'], items:[
+     ['Το μέγεθος της fan base ανά κανάλι.',0,'Μετρήσιμο στοιχείο: καταγράφεται στο αρχείο σύγκρισης.'],
+     ['Η συχνότητα δημοσιεύσεων και το μέσο engagement ανά post.',0,'Αριθμοί που συγκρίνονται άμεσα μεταξύ ανταγωνιστών.'],
+     ['Τα hashtags και οι συνεργασίες με influencers.',0,'Καταγράψιμες τακτικές: ποια hashtags, πόσα posts με το hashtag της επωνυμίας.'],
+     ['Το ύφος και η γλώσσα στις απαντήσεις σε σχόλια.',1,'Ποιοτική κρίση: απαντούν; Με ποιον τόνο;'],
+     ['Ποιους χρήστες και εταιρείες ακολουθούν.',1,'Το δίκτυό τους δείχνει προσανατολισμό και συνεργασίες.'],
+     ['Η συνέπεια: κενά χωρίς posts, συνήθεις ημέρες και ώρες.',1,'Ποιοτική ανάγνωση της συμπεριφοράς στον χρόνο.']]},
+   {t:'mcq', q:'Θέλετε να δείτε το ενδιαφέρον αναζήτησης για ένα θέμα στην Ελλάδα. Ποιο δωρεάν εργαλείο θα χρησιμοποιήσετε;', o:[
+     ['Το Google Trends',1,'Δείχνει το ενδιαφέρον αναζήτησης ανά περιοχή και χρόνο. Τα Google Alerts ειδοποιούν για νέο περιεχόμενο, και τα εργαλεία monitoring καταγράφουν τι λένε οι χρήστες, συχνά με ανάλυση συναισθήματος.'],
+     ['Το Meta Ads Manager',0,'Διαχειρίζεται διαφημίσεις. Το ενδιαφέρον αναζήτησης το δείχνει το Google Trends.'],
+     ['Κανένα: τα στοιχεία αυτά δεν δημοσιεύονται',0,'Δημοσιεύονται δωρεάν στο Google Trends, ανά χώρα και περίοδο.']]}
+  ]},
+{ badge:'Κανάλια', q:'Ποιο κανάλι ταιριάζει σε κάθε επιχείρηση;',
+  intro:'Η επιλογή απαιτεί γνώση του κοινού, της χρήσης των καναλιών, του ανταγωνισμού και των διαθέσιμων πόρων. Η αφοσίωση του κοινού διαφέρει ανά πλατφόρμα (Voorveld et al., 2018).',
+  acts:[
+   {t:'match', title:'Έξι κανάλια, έξι χρήσεις', hint:'Πατήστε ένα κανάλι και μετά για ποιον είναι ιδανικό.', pairs:[
+     ['Facebook','Σχεδόν κάθε επιχείρηση που θέλει το ευρύτερο δυνατό κοινό.'],
+     ['Instagram','Επιχειρήσεις όπου η εικόνα είναι σημαντική, ιδίως όσες ενθαρρύνουν το UGC.'],
+     ['X (πρώην Twitter)','Σύντομες ενημερώσεις, γρήγορο customer service, προσωποκεντρικές εταιρείες.'],
+     ['LinkedIn','Κυρίως B2B επιχειρήσεις ή επικοινωνία επιχειρηματικών ειδήσεων.'],
+     ['YouTube','Επικοινωνία με video (reviews, διαφημιστικά, χιουμοριστικά) για μαζική προβολή.'],
+     ['Pinterest','Κοινοποίηση εικόνων, κυρίως δικών τους: προϊόντα, τοπία κ.ά.']]},
+   {t:'mcq', q:'Μια μικρή επιχείρηση άνοιξε λογαριασμούς σε επτά πλατφόρμες. Οι πέντε έχουν να ενημερωθούν μήνες. Τι συμβουλεύετε;', o:[
+     ['Να κρατήσει μόνο όσα κανάλια μπορεί να υποστηρίξει επαρκώς',1,'Μια κενή ή παλιά σελίδα αφήνει αρνητική εντύπωση. Και η μόνιμη αντιγραφή του ίδιου post παντού δεν είναι λύση.'],
+     ['Να ανοίξει και όγδοο κανάλι, μήπως πιάσει',0,'Το πρόβλημα είναι η υποστήριξη, όχι ο αριθμός των καναλιών.'],
+     ['Να δημοσιεύει το ίδιο post παντού, κάθε μέρα',0,'Κατά περίπτωση ένα post μοιράζεται και αλλού, αλλά ως μόνιμη τακτική αγνοεί τις ιδιαιτερότητες κάθε καναλιού.']]}
+  ]},
+{ badge:'Περιεχόμενο', q:'Τι περιεχόμενο μοιραζόμαστε με το κοινό;',
+  intro:'Το ψηφιακό περιεχόμενο ενισχύει την αφοσίωση, την εμπιστοσύνη και την αξία για τον πελάτη (Hollebeek &amp; Macky, 2019). Κατά τον Doug Kessler: «Traditional marketing talks at people. Content marketing talks with them.»',
+  acts:[
+   {t:'match', title:'Πέντε οικογένειες περιεχομένου', hint:'Πατήστε μια οικογένεια και μετά τα παραδείγματά της.', pairs:[
+     ['Οπτικό','Εικόνες, GIFs, infographics, videos, livestreams και stories. Προσοχή στα πνευματικά δικαιώματα τρίτων.'],
+     ['Διαδραστικό','Quotes και memes, giveaways και contests, polls και surveys.'],
+     ['User generated content (UGC)','Περιεχόμενο που δημιούργησε το κοινό και το προβάλλει η επιχείρηση.'],
+     ['Influencer content','Περιεχόμενο από ευρύτερα γνωστό πρόσωπο, με υψηλότερη αναμενόμενη αφοσίωση και πωλήσεις. Το #ad δηλώνει διαφήμιση.'],
+     ['Real time marketing','Επικοινωνία με αφορμή ένα γεγονός που συμβαίνει εκείνη την ώρα.']]},
+   {t:'figs', title:'Παραδείγματα από την πράξη', items:[
+     ['img/poll-starbucks.webp','Poll της Starbucks στο Facebook: 2.267 likes και 1.660 σχόλια. Τα polls αυξάνουν την αφοσίωση και δίνουν πληροφορίες για το κοινό.'],
+     ['img/poll-airbnb.webp','Poll της Airbnb στο Twitter (σήμερα X), με 629 ψήφους για το #AirbnbEscape.'],
+     ['img/influencer.webp','Influencer content στο Instagram για το Sprite, με 51.946 likes. Το #ad δηλώνει τη διαφήμιση.'],
+     ['img/kitkat.webp','Real time marketing: post της KitKat (25 Ιουνίου 2014) με τα hashtags #suarez, #uru και #ita, την ώρα του γεγονότος.']]},
+   {t:'mcq', q:'Γιατί το user generated content επηρεάζει περισσότερο από μια διαφήμιση;', o:[
+     ['Το κοινό δεν το αντιλαμβάνεται ως διαφήμιση και δίνει επιπλέον αξιοπιστία',1,'Μορφές: post ή φωτογραφία ενός fan, review, video. Η ενθάρρυνση γίνεται με καμπάνιες, συνήθως με υλική ανταμοιβή (Tuten &amp; Solomon, 2018).'],
+     ['Επειδή κοστίζει περισσότερο από μια καμπάνια',0,'Συνήθως κοστίζει λιγότερο. Η δύναμή του είναι η αυθεντικότητα, όχι το κόστος.'],
+     ['Επειδή το ελέγχει πλήρως η επιχείρηση',0,'Το αντίθετο: η επιχείρηση δεν το ελέγχει, γι’ αυτό και το κοινό το εμπιστεύεται.']]},
+   {t:'figs', title:'Όταν το real time marketing στραβώνει', items:[
+     ['img/dominos-1.webp','Η καμπάνια της Domino’s Pizza Greece (24 Ιουνίου 2019): όσο περισσότερα tweets με το #erxetai_pizza, τόσο μεγαλύτερη η έκπτωση το βράδυ των εκλογών.'],
+     ['img/dominos-2.webp','Μία ημέρα μετά: η χρήση του hashtag «πήρε λάθος τροπή» και η καμπάνια διακόπηκε. Η εταιρεία δήλωσε ότι δεν αναμειγνύεται σε πολιτικά θέματα.']]},
+   {t:'mcq', q:'Ποιο είναι το μάθημα από την περίπτωση της Domino’s;', o:[
+     ['Πριν από καμπάνια με hashtag, εξετάζουμε πώς μπορεί να το χρησιμοποιήσει το κοινό',1,'Το real time marketing θέλει προσοχή στα ευαίσθητα θέματα: πολιτικά, κοινωνικά και οικονομικά.'],
+     ['Να μη γίνεται ποτέ real time marketing',0,'Το εργαλείο αποδίδει, όπως έδειξε η KitKat. Η προσοχή αφορά τα ευαίσθητα θέματα και τον έλεγχο του hashtag.'],
+     ['Τα hashtags δεν επηρεάζουν τις καμπάνιες',0,'Το hashtag ήταν ο πυρήνας της καμπάνιας. Γι’ αυτό και η κακή χρήση του την ακύρωσε.']]}
+  ]},
+{ badge:'Απόφαση', q:'Τι θα αποφασίζατε;',
+  intro:'Ένα σενάριο που συνδυάζει όσα προηγήθηκαν: persona, επιλογή καναλιών, περιεχόμενο και μέτρηση. Κάθε επιλογή οδηγεί σε διαφορετική συνέχεια.',
+  acts:[
+   {t:'branch', title:'Σενάριο: στήνετε τη στρατηγική social media ενός εργαστηρίου κοσμημάτων'}
+  ]}
+];
+
+const B = {
+ start:{txt:['Ένα ελληνικό εργαστήριο χειροποίητων κοσμημάτων θέλει να αναπτυχθεί στα social media. Διαθέσιμοι πόροι: ένα άτομο, λίγες ώρες την εβδομάδα.','Πώς ξεκινάτε;'],
+  ch:[['Buyer persona, ένα ή δύο κανάλια όπου βρίσκεται το κοινό (π.χ. Instagram, Pinterest), SMART στόχος και πλάνο περιεχομένου','pilot',2],['Λογαριασμοί σε όλες τις πλατφόρμες από την πρώτη ημέρα','buy',0],['Συνεχόμενοι διαγωνισμοί με δώρα, για γρήγορους followers','build',1]]},
+ pilot:{fb:'Η εικόνα του προϊόντος ταιριάζει σε οπτικά κανάλια, και οι περιορισμένοι πόροι επιβάλλουν εστίαση.',
+  txt:['Τρεις μήνες μετά. Το engagement ανεβαίνει σταθερά, αλλά οι πωλήσεις στο e-shop όχι.','Τι κάνετε;'],
+  ch:[['Προσθέτετε KPIs για conversions (sales, add to cart), σαφή CTA προς το e-shop και UGC από πελάτισσες','end',2,'Η αφοσίωση χρειάζεται γέφυρα προς την πώληση: κάθε post με προϊόν αποκτά προορισμό και μέτρηση.'],['Δημοσιεύετε περισσότερα memes, αφού φέρνουν likes','end',1,'Τα likes μόνα τους είναι vanity metric. Χωρίς σύνδεση με το e-shop, η αφοσίωση δεν γίνεται έσοδο.'],['Αγοράζετε followers για να φαίνεται η σελίδα μεγαλύτερη','end',0,'Οι ψεύτικοι followers μηδενίζουν το engagement rate και αλλοιώνουν κάθε μέτρηση.']]},
+ buy:{fb:'Με λίγες ώρες την εβδομάδα, επτά κανάλια δεν υποστηρίζονται. Οι κενές σελίδες αφήνουν αρνητική εντύπωση.',
+  txt:['Δύο μήνες μετά, πέντε από τα επτά κανάλια έχουν να ενημερωθούν εβδομάδες.','Τι κάνετε;'],
+  ch:[['Κρατάτε τα δύο κανάλια που ταιριάζουν στο κοινό και κλείνετε ή παγώνετε τα υπόλοιπα','end',2,'Λιγότερα κανάλια με συνεπές περιεχόμενο χτίζουν εμπιστοσύνη. Το persona δείχνει ποια δύο να κρατήσετε.'],['Αντιγράφετε το ίδιο post παντού, κάθε μέρα','end',1,'Η αντιγραφή καλύπτει τα κενά, αλλά αγνοεί τις ιδιαιτερότητες κάθε καναλιού. Ως μόνιμη τακτική δεν αποδίδει.'],['Εγκαταλείπετε τα social media συνολικά','end',0,'Το κοινό των χειροποίητων κοσμημάτων βρίσκεται στα οπτικά κανάλια. Το πρόβλημα ήταν η διασπορά, όχι το μέσο.']]},
+ build:{fb:'Οι διαγωνισμοί φέρνουν γρήγορα κοινό, αλλά συχνά κοινό ευκαιρίας, που ήρθε για το δώρο.',
+  txt:['Μετά τον διαγωνισμό, το engagement κατρακυλά και οι νέοι followers δεν αγοράζουν.','Τι κάνετε;'],
+  ch:[['Χτίζετε persona και περιεχόμενο αξίας (UGC, παρασκήνιο του εργαστηρίου), με τους διαγωνισμούς ως συμπλήρωμα','end',2,'Το περιεχόμενο αξίας κρατά το κοινό που ενδιαφέρεται. Οι διαγωνισμοί αποδίδουν ως εργαλείο, όχι ως στρατηγική.'],['Τρέχετε αμέσως τον επόμενο διαγωνισμό, με μεγαλύτερο δώρο','end',1,'Ο κύκλος επαναλαμβάνεται με μεγαλύτερο κόστος: κοινό ευκαιρίας, πτώση μετά το δώρο.'],['Ανεβάζετε post πάνω σε πολιτικό trending hashtag, για γρήγορη προβολή','end',0,'Το μάθημα της Domino’s: τα ευαίσθητα θέματα μπορούν να γυρίσουν την καμπάνια εναντίον της επωνυμίας.']]},
+ end:{txt:['Στο τέλος του εξαμήνου, η ιδιοκτήτρια ρωτά τι απέδωσε η προσπάθεια.','Τι παρουσιάζετε;'],
+  ch:[['Reach, engagement rate και conversions απέναντι στους SMART στόχους, με τον τύπο κάθε δείκτη δηλωμένο','fin',2,'Κάθε οικογένεια KPIs απαντά σε διαφορετικό ερώτημα: πόσοι μας είδαν, πόσοι αλληλεπίδρασαν, πόσοι αγόρασαν.'],['Μόνο τον αριθμό των followers','fin',1,'Οι followers είναι δείκτης reach, όχι απόδειξη αξίας. Χωρίς engagement και conversions, η εικόνα μένει μισή.'],['«Φαινόμαστε πλέον παντού», χωρίς αριθμούς','fin',0,'Χωρίς δείκτες απέναντι σε στόχους, κανείς δεν ξέρει αν η προσπάθεια άξιζε.']]}
+};
+const VERDICT=['Στήσατε τη στρατηγική όπως προτείνει η διάλεξη: persona, εστιασμένα κανάλια, περιεχόμενο αξίας και μέτρηση με KPIs απέναντι σε SMART στόχους.','Η παρουσία χτίστηκε, αλλά με κενά στη στόχευση, στο περιεχόμενο ή στη μέτρηση. Δοκιμάστε ξανά με άλλες επιλογές.','Χρόνος και χρήμα πήγαν σε διασπορά ή σε κοινό ευκαιρίας. Δοκιμάστε ξανά.'];
+const REFS = ['Aghazadeh, H. and Khoshnevis, M. (2024) Digital marketing technologies. Singapore: Palgrave Macmillan.','Appel, G., Grewal, L., Hadi, R. and Stephen, A.T. (2020) ‘The future of social media in marketing’, Journal of the Academy of Marketing Science, 48(1), pp. 79–95. doi:10.1007/s11747-019-00695-1.','Chaffey, D. and Ellis-Chadwick, F. (2019) Digital marketing: strategy, implementation and practice. 7th edn. Harlow: Pearson Education.','Doran, G.T. (1981) ‘There’s a S.M.A.R.T. way to write management’s goals and objectives’, Management Review, 70(11), pp. 35–36.','Farris, P.W., Bendle, N.T., Pfeifer, P.E. and Reibstein, D.J. (2010) Marketing metrics: the definitive guide to measuring marketing performance. 2nd edn. Upper Saddle River, NJ: Pearson Education.','Felix, R., Rauschnabel, P.A. and Hinsch, C. (2017) ‘Elements of strategic social media marketing: A holistic framework’, Journal of Business Research, 70, pp. 118–126. doi:10.1016/j.jbusres.2016.05.001.','Hamdan, A. and Aldhaen, E.S. (eds) (2024) Artificial intelligence and transforming digital marketing. Cham: Springer (Studies in Systems, Decision and Control, 487).','Hollebeek, L.D. and Macky, K. (2019) ‘Digital content marketing’s role in fostering consumer engagement, trust, and value: Framework, fundamental propositions, and implications’, Journal of Interactive Marketing, 45(1), pp. 27–41. doi:10.1016/j.intmar.2018.07.003.','Kaplan, A.M. and Haenlein, M. (2010) ‘Users of the world, unite! The challenges and opportunities of Social Media’, Business Horizons, 53(1), pp. 59–68. doi:10.1016/j.bushor.2009.09.003.','Liu, H. (2021) Simplifying campaign objectives with Outcome-Driven Ad Experiences. Available at: https://developers.facebook.com/blog/post/2021/12/21/simplifying-campaign-objectives-outcome-driven-ad-experiences/ (Accessed: 13 October 2026).','McDonald, M., Wilson, H. and Chaffey, D. (2024) Marketing plans: profitable strategies in the digital age. 9th edn. Hoboken, NJ: Wiley.','Niininen, O. (ed.) (2022) Contemporary issues in digital marketing. London: Routledge.','Palmatier, R.W. and Sridhar, S. (2021) Marketing strategy: based on first principles and data analytics. 2nd edn. London: Red Globe Press.','Pulizzi, J. (2012) ‘The rise of storytelling as the new marketing’, Publishing Research Quarterly, 28(2), pp. 116–123. doi:10.1007/s12109-012-9264-5.','Sandberg, S. (2020) A faster and easier way to manage your business on Facebook and Instagram. Available at: https://about.fb.com/news/2020/09/a-faster-and-easier-way-to-manage-your-business-on-facebook-and-instagram/ (Accessed: 13 October 2026).','Tuten, T.L. and Solomon, M.R. (2018) Social media marketing. 3rd edn. Los Angeles: SAGE.','Voorveld, H.A.M., van Noort, G., Muntinga, D.G. and Bronner, F. (2018) ‘Engagement with social media and social media advertising: The differentiating role of platform type’, Journal of Advertising, 47(1), pp. 38–54. doi:10.1080/00913367.2017.1405754.'];
+
+/* ---------------- state ---------------- */
+const KEY='dma7-progress';
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+pts+' από '+max+' πόντους</span>');
+  const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+
+/* ---------------- activities ---------------- */
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+S.done[id]+' από '+m+' πόντους</span>'); const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Ανακαλύψτε'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Πατήστε για την απάντηση</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Πατήστε για την απάντηση';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Ερώτηση'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Σωστά.</b> ':'<b>Όχι ακριβώς.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Σωστή απάντηση:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Επιλέξτε πρώτα έναν όρο από την αριστερή στήλη.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Σωστά.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Δεν ταιριάζει.</b> Η περιγραφή αυτή ανήκει σε άλλον όρο. Δοκιμάστε ξανά.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Ταξινόμηση'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Επόμενη κάρτα'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Κάρτα '+(k+1)+' από '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Σωστά.</b> ':'<b>Όχι.</b> Η σωστή κατηγορία είναι «'+a.buckets[it[1]]+'». ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Σενάριο αποφάσεων'); box.append(el('p','note','Υποθετικό σενάριο. Η επιχείρηση και τα γεγονότα δεν είναι πραγματικά.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο. Πατήστε «Προσπαθήστε ξανά» για να δείτε πού οδηγούν οι άλλες επιλογές.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Καλή επιλογή.':prev.p===1?'Μερική λύση.':'Ριψοκίνδυνη επιλογή.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Απολογισμός</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Απόφαση '+step+' από 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Βίντεο');
+  const id=(a.url.match(/[?&]v=([\w-]+)/)||[])[1];
+  if(id){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Βίντεο: '+a.src+'" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  const l=el('a',null,'Αν το βίντεο δεν φορτώνει, ανοίξτε το στο YouTube (Πηγή: '+a.src+').');
+  l.href=a.url; l.target='_blank'; l.rel='noopener'; l.style.cssText='color:var(--blue);font-size:.9rem';
+  box.append(l, el('div','story','<p><b>Κατά την παρακολούθηση:</b> '+a.ask+'</p>')); return box;}
+
+function figs(a){const box=shell(a,'Εικόνες'); const g=el('div','figs');
+  a.items.forEach(it=>{const f=el('figure'); const im=el('img'); im.src=it[0]; im.alt=it[1].replace(/<[^>]*>/g,''); im.loading='lazy';
+    im.onclick=()=>{const o=el('button','lightbox'); o.setAttribute('aria-label','Κλείσιμο μεγέθυνσης'); const z=el('img'); z.src=it[0]; z.alt=im.alt; o.append(z); o.onclick=()=>o.remove(); document.body.append(o); o.focus();};
+    f.append(im, el('figcaption',null,it[1])); g.append(f);});
+  box.append(el('p','hint','Πατήστε μια εικόνα για μεγέθυνση.'), g); return box;}
+
+function htm(a){const box=shell(a,'Παράδειγμα'); box.append(el('div','tablewrap',a.body)); return box;}
+
+const R={reveal,mcq,match,classify,branch,video,figs,htm};
+
+/* ---------------- pages ---------------- */
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Προηγούμενη'); p.disabled=i===0; p.onclick=()=>open(i-1);
+  const x=el('button','btn',i<U.length-1?'Επόμενη ερώτηση →':'Ανακεφαλαίωση →'); x.onclick=()=>open(i+1); n.append(p,x); return n;}
+function open(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Ερώτηση '+(i+1)+' από '+U.length+' · περίπου 4 λεπτά</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Ανακεφαλαίωση</div><h2>Τι κρατάμε από τη διάλεξη;</h2><p>Συγκεντρώσατε '+pts+' από '+TOTAL+' πόντους. Κερδίζετε σήμα όταν απαντήσετε όλες τις δραστηριότητες μιας ερώτησης. Το σήμα γίνεται χρυσό στο 80% και άνω.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Σήματα')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Σύνοψη'),el('ul','plain','<li><b>Στρατηγική:</b> απαντά σε πέντε ερωτήματα: κοινό, στόχοι, κανάλια, περιεχόμενο και χρονισμός.</li><li><b>Buyer persona:</b> το προφίλ του ιδανικού πελάτη καθοδηγεί τα κανάλια, το περιεχόμενο και τη στόχευση.</li><li><b>SMART goals και KPIs:</b> οι στόχοι είναι μετρήσιμοι και έχουν χρονικό όριο. Τα KPIs μετρούν reach, αφοσίωση και conversions.</li><li><b>Κανάλια και περιεχόμενο:</b> επιλέγονται με βάση το κοινό, τον ανταγωνισμό και τους πόρους. Το περιεχόμενο προσαρμόζεται σε κάθε κανάλι.</li>')); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Σύνδεση με την αξιολόγηση'),el('ul','plain','<li>Αξιολόγηση 1 (70%): Το buyer persona τεκμηριώνει το κοινό του σχεδίου 6 μηνών.</li><li>Διατυπώστε SMART goals και συνδέστε κάθε στόχο με KPIs για reach, αφοσίωση (engagement) και conversions.</li><li>Αιτιολογήστε την επιλογή Google, Facebook ή Instagram με κριτήρια κοινού, ανταγωνισμού και πόρων.</li><li>Αξιολόγηση 2 (30%): Στην καμπάνια σε PowerPoint (τουλάχιστον 10 διαφάνειες) δείξτε screenshots και KPIs από το Google Analytics και την πλατφόρμα διαφήμισης.</li>')); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Προετοιμασία για τη δραστηριότητα'),el('ul','plain','<li>Επιλέξτε μια ελληνική επωνυμία με παρουσία στα social media και δουλέψτε σε ομάδες.</li><li>Περιγράψτε ένα buyer persona με τα βασικά κριτήρια: δημογραφικά, επάγγελμα, ενδιαφέροντα.</li><li>Διατυπώστε έναν SMART goal για ένα κανάλι της επωνυμίας και ορίστε δύο KPIs: έναν για αφοσίωση και έναν για conversions.</li><li>Βρείτε έναν ανταγωνιστή. Καταγράψτε πόσο συχνά δημοσιεύει και τι τύπο περιεχομένου χρησιμοποιεί.</li>')); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'Βιβλιογραφικές αναφορές'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Πίσω στις ερωτήσεις'); p.onclick=()=>open(U.length-1);
+  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>open(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Ανακεφαλαίωση και σήματα</span>'); b.onclick=()=>open(U.length); $('#rail').append(b);}
+open(Math.min(S.cur||0,U.length));
+</script>
+
+</body></html>
