@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Content Marketing & SEO: Διαδραστικό Μάθημα</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of ten questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.videowrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.videowrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.figs img{width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in}
+.figs figcaption{font-size:.84rem;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(10,14,25,.88);display:grid;place-items:center;padding:20px;z-index:50;cursor:zoom-out;border:0}
+.lightbox img{max-width:min(96vw,1100px);max-height:88vh;width:auto;height:auto;border-radius:10px;background:#fff}
+.playcard{display:flex;gap:14px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;text-decoration:none}
+.playcard:hover{border-color:var(--blue)}
+.playcard .pb{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:1.2rem}
+.playcard small{color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.auction{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.auction th,.auction td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+.auction td:first-child{text-align:left}
+.auction th{background:var(--soft);font-family:var(--display)}
+.auction .win td{background:var(--ok-soft);font-weight:600}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Marketing Analytics · BA (Hons) Marketing Management · Διάλεξη 9</div>
+      <h1>Content Marketing & SEO</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>πόντοι από <span id="max">0</span></small></div>
+      <div><b id="bdg">0/10</b><small>σήματα</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Ερωτήσεις μαθήματος"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+/* ---------------- content ---------------- */
+const U = [
+{ badge:'Έννοια', q:'Τι είναι και τι δεν είναι το content marketing;',
+  intro:'Στρατηγική μάρκετινγκ που προσελκύει ένα κοινό, κερδίζει την αφοσίωσή του και το διατηρεί, με χρήσιμο, σχετικό και ελκυστικό περιεχόμενο, με συνέπεια (Pulizzi, 2014).',
+  acts:[
+   {t:'reveal', title:'Τρεις διευκρινίσεις', cards:[
+     ['Δεν είναι πώληση','Δεν επικεντρώνεται στην πώληση. Στόχος είναι να βοηθήσει το κοινό (Holliman &amp; Rowley, 2014). Δίνει αξία τώρα, πουλά αργότερα.'],
+     ['Δεν είναι μόνο blog','Άρθρα, βίντεο και podcasts είναι μέσα, όχι το όλον. Ούτε ταυτίζεται με τη στρατηγική περιεχομένου, που είναι μόνο ένα βήμα του.'],
+     ['Τέχνη και επιστήμη','Χρειάζεται δημιουργικότητα, αλλά και δεδομένα και μέτρηση. Καθιερώνει την επιχείρηση ως γνώστη του αντικειμένου της (top of mind).']]},
+   {t:'figs', title:'Τι δεν είναι, με μια ματιά', items:[
+     ['img/not-equal.webp','Content marketing δεν σημαίνει «γράφω blog posts», ούτε ταυτίζεται με τη στρατηγική περιεχομένου.']]},
+   {t:'mcq', q:'Ποιες είναι οι τρεις μορφές αφοσίωσης που ενισχύει το ψηφιακό content marketing (Hollebeek &amp; Macky, 2019);', o:[
+     ['Γνωστική, συναισθηματική και συμπεριφορική',1,'Σκέψη για την επωνυμία, θετικό συναίσθημα, σχόλια και κοινοποιήσεις. Στο GA4 μετρώνται με το ποσοστό αφοσίωσης και τον μέσο χρόνο αφοσίωσης (Google, 2026a).'],
+     ['Οικονομική, νομική και τεχνική',0,'Οι τρεις μορφές είναι γνωστική, συναισθηματική και συμπεριφορική.'],
+     ['Μόνο η συμπεριφορική: τα κλικ',0,'Τα κλικ είναι μέρος της συμπεριφορικής. Υπάρχουν και η γνωστική και η συναισθηματική αφοσίωση.']]}
+  ]},
+{ badge:'Γιατί & προκλήσεις', q:'Γιατί content marketing, και τι το δυσκολεύει;',
+  intro:'Η τεχνολογία επιτρέπει σε κάθε επιχείρηση να δημοσιεύει μόνη της, με χαμηλό κόστος. Ένα καλό άρθρο φέρνει οργανική επισκεψιμότητα για μεγάλο διάστημα (Pulizzi, 2012).',
+  acts:[
+   {t:'figs', title:'Το σοκ περιεχομένου', items:[
+     ['img/content-shock.webp','Content shock: η παραγωγή περιεχομένου αυξάνεται ταχύτερα από την ικανότητα του κοινού να το καταναλώσει (Schaefer, 2014).']]},
+   {t:'mcq', q:'Τι ποσοστό των σελίδων δεν λαμβάνει καθόλου επισκεψιμότητα από την Google (Soulo, 2023);', o:[
+     ['Το 96,55%',1,'Μόνο το πραγματικά χρήσιμο περιεχόμενο ξεχωρίζει. Οι zero-click αναζητήσεις αυξάνουν ακόμη περισσότερο τις απαιτήσεις ποιότητας.'],
+     ['Το 10%',0,'Το ποσοστό είναι συντριπτικά μεγαλύτερο: 96,55%.'],
+     ['Κανένα: κάθε σελίδα παίρνει επισκέψεις',0,'Το αντίθετο: η συντριπτική πλειονότητα των σελίδων μένει χωρίς επισκεψιμότητα από την Google.']]},
+   {t:'mcq', q:'Τι είναι οι αναζητήσεις «zero-click»;', o:[
+     ['Ο χρήστης βρίσκει την απάντηση στη σελίδα αποτελεσμάτων, χωρίς να κάνει κλικ σε κανένα site',1,'Αυξάνονται συνεχώς, ιδίως με τα AI Overviews. Οι οργανικές επισκέψεις μπορεί να μειωθούν.'],
+     ['Αναζητήσεις χωρίς αποτελέσματα',0,'Αποτελέσματα υπάρχουν. Ο χρήστης απλώς δεν χρειάζεται να κάνει κλικ.'],
+     ['Αναζητήσεις που κοστίζουν μηδέν στη διαφήμιση',0,'Ο όρος αφορά τη συμπεριφορά του χρήστη, όχι το κόστος διαφήμισης.']]}
+  ]},
+{ badge:'4 βήματα', q:'Πώς οργανώνεται η διαδικασία του content marketing;',
+  intro:'Ένας κύκλος τεσσάρων βημάτων: στρατηγική, δημιουργία, διάδοση και επαναχρησιμοποίηση περιεχομένου. Κάθε βήμα στηρίζει το επόμενο.',
+  acts:[
+   {t:'video', title:'Βίντεο: Πώς φτιάχνουμε ένα πλάνο content marketing', src:'HubSpot Marketing (YouTube)', url:'https://www.youtube.com/watch?v=cwnwMO6WOCM', ask:'Σημειώστε τα βήματα του πλάνου. Συγκρίνετέ τα με τη διαδικασία 4 βημάτων της διάλεξης.'},
+   {t:'figs', title:'Η διαδικασία και η στρατηγική', items:[
+     ['img/four-steps.webp','Τα 4 βήματα: content strategy, content creation, distribution και content repurposing.'],
+     ['img/strategy-steps.webp','Τα 5 επιμέρους βήματα της στρατηγικής: έρευνα κοινού, επιλογή καναλιού, καθορισμός στόχου, χαρτογράφηση ταξιδιού, επιλογή θέματος.'],
+     ['img/funnel-stages.webp','Τα στάδια της χοάνης πωλήσεων: awareness, interest, consideration, intent, evaluation, purchase. Ένα θέμα για κάθε στάδιο.']]},
+   {t:'match', title:'Τα 5 βήματα της στρατηγικής', hint:'Πατήστε ένα βήμα και μετά το τι περιλαμβάνει. Πρώτα «για ποιον», μετά «τι».', pairs:[
+     ['Έρευνα κοινού','Ηλικία, επάγγελμα, τοποθεσία, τρόπος ζωής. Στο B2B: μέγεθος εταιρείας, κλάδος, τμήμα. Συνοψίζονται σε buyer persona.'],
+     ['Επιλογή καναλιού','Πού βρίσκεται το κοινό; Επενδυτές: podcasts και X. Vegan καταναλωτές: Instagram, Facebook και Google. Λίγα κανάλια, όπου το κοινό είναι ενεργό.'],
+     ['Καθορισμός στόχου','SMART στόχος: π.χ. αύξηση οργανικής επισκεψιμότητας με SEO ή προσέλκυση leads μέσω άρθρων (Doran, 1981).'],
+     ['Χαρτογράφηση ταξιδιού','Ένα θέμα για κάθε στάδιο του ταξιδιού του πελάτη (Lemon &amp; Verhoef, 2016).'],
+     ['Επιλογή θέματος','Λιγότερο ανταγωνιστικά keywords, θέματα με αφοσίωση, προτάσεις της Google. Όχι πολλές αναρτήσεις για το ίδιο ερώτημα.']]},
+   {t:'classify', title:'Σε ποιο στάδιο του ταξιδιού ανήκει κάθε θέμα;', hint:'Παράδειγμα: πλατφόρμα επενδύσεων. Έξι θέματα, τρία στάδια.', buckets:['Αρχή (awareness/interest)','Μέση (consideration/intent)','Τέλος (evaluation/purchase)'], items:[
+     ['«Πώς μπορώ να αυξήσω τα χρήματά μου;»',0,'Awareness: ο χρήστης αναγνωρίζει την ανάγκη, χωρίς να ξέρει ακόμη τη λύση.'],
+     ['«Γιατί να επενδύσετε σε αμοιβαία κεφάλαια;»',0,'Interest: γνωρίζει την κατηγορία και εξερευνά το γιατί.'],
+     ['«Τα καλύτερα προγράμματα τακτικής επένδυσης (SIP)»',1,'Consideration: συγκρίνει συγκεκριμένες επιλογές.'],
+     ['«Πώς να επιλέξετε ένα διαδικτυακό επενδυτικό εργαλείο;»',1,'Intent: ετοιμάζεται να διαλέξει εργαλείο.'],
+     ['«Είναι καλύτερο το Scripbox ή το Groww;»',2,'Evaluation: τελική σύγκριση δύο λύσεων.'],
+     ['«Πώς είναι η εξυπηρέτηση πελατών της Groww;»',2,'Purchase: το τελευταίο ερώτημα πριν από την απόφαση.']]}
+  ]},
+{ badge:'Δημιουργία', q:'Πώς δημιουργούμε περιεχόμενο που αποδίδει;',
+  intro:'Ποιότητα πάνω από ποσότητα: ένα χρήσιμο άρθρο αξίζει περισσότερο από πολλά πρόχειρα. Και συνέπεια: σταθερός ρυθμός δημοσίευσης.',
+  acts:[
+   {t:'reveal', title:'Οι κανόνες της δημιουργίας', cards:[
+     ['Μορφή','Περίγραμμα πριν από τη συγγραφή: τίτλοι, σύντομες παράγραφοι, λίστες. Και οπτικό υλικό: γραφικά, εικόνες, βίντεο.'],
+     ['SEO μέσα στο κείμενο','Η λέξη-κλειδί στον τίτλο, στις επικεφαλίδες και στο κείμενο, με φυσικό τρόπο. Έλεγχος σε title tag, meta description, H1-H2, alt text και εσωτερικούς συνδέσμους (Enge et al., 2023).'],
+     ['Αξία πρώτα','Δώστε αξία τώρα, πουλήστε αργότερα: το χρήσιμο περιεχόμενο χτίζει εμπιστοσύνη (Hollebeek &amp; Macky, 2019). Και λίγοι δείκτες: όχι υπερβολική ανάλυση μετρήσεων.']]},
+   {t:'mcq', q:'Τι από τα παρακάτω ανήκει στον έλεγχο on-page SEO ενός άρθρου;', o:[
+     ['Title tag, meta description, επικεφαλίδες H1-H2, alt text εικόνων και εσωτερικοί σύνδεσμοι',1,'Όλα ελέγχονται πριν από τη δημοσίευση, με τη λέξη-κλειδί τοποθετημένη φυσικά.'],
+     ['Μόνο ο αριθμός των λέξεων',0,'Το μέγεθος βοηθά, αλλά ο έλεγχος on-page καλύπτει τίτλους, περιγραφές, επικεφαλίδες, εικόνες και συνδέσμους.'],
+     ['Η αγορά backlinks για το άρθρο',0,'Η αγορά links είναι black hat πρακτική, όχι on-page SEO.']]}
+  ]},
+{ badge:'Διάδοση', q:'Πώς διαδίδεται και επαναχρησιμοποιείται το περιεχόμενο;',
+  intro:'Η δημοσίευση είναι η αρχή: το περιεχόμενο προωθείται μέσω owned, earned και paid media, και μετατρέπεται σε νέες μορφές (Chaffey &amp; Ellis-Chadwick, 2019).',
+  acts:[
+   {t:'classify', title:'Owned, earned ή paid;', hint:'Έξι ενέργειες διάδοσης, τρία είδη μέσων.', buckets:['Owned media','Earned media & κοινότητες','Paid media'], items:[
+     ['Δημοσίευση στα social media της επωνυμίας.',0,'Κανάλια που ελέγχει η επιχείρηση.'],
+     ['Αποστολή στο email newsletter.',0,'Η λίστα και το περιεχόμενο ανήκουν στην επιχείρηση.'],
+     ['Επαφές με sites για backlinks (backlink outreach).',1,'Κερδισμένη προβολή: ο σύνδεσμος δεν αγοράζεται, κερδίζεται.'],
+     ['Συνεργασία με influencers (influencer outreach).',1,'Η αναφορά τους στην επωνυμία είναι κερδισμένη δημοσιότητα.'],
+     ['Αναδημοσίευση σε κοινότητες: Reddit, forums, Medium.',1,'Δωρεάν cross posting σε κοινότητες όπου βρίσκεται το κοινό.'],
+     ['Προωθημένες αναρτήσεις (paid promotion).',2,'Πληρωμένη προβολή του περιεχομένου.']]},
+   {t:'figs', title:'Παράδειγμα επαναχρησιμοποίησης', items:[
+     ['img/vegan-guide.webp','Άρθρα για τη vegan διατροφή γίνονται δωρεάν οδηγός για λήψη: μεγαλύτερη προβολή με μικρότερο κόστος παραγωγής.']]},
+   {t:'mcq', q:'Τι είναι το HARO (Help a Reporter Out);', o:[
+     ['Υπηρεσία όπου απαντάτε σε ερωτήματα δημοσιογράφων και κερδίζετε πιθανούς συνδέσμους',1,'Ένα από τα quick wins, μαζί με guest posts, αναφορές influencers και εξωτερικούς συντάκτες. Τα προσχέδια από εργαλεία χρειάζονται πάντα έλεγχο.'],
+     ['Εργαλείο αγοράς backlinks',0,'Η αγορά links είναι black hat. Το HARO προσφέρει κερδισμένους συνδέσμους, μέσω δημοσιογράφων.'],
+     ['Πλατφόρμα πληρωμένων διαφημίσεων',0,'Δεν είναι διαφημιστική πλατφόρμα: συνδέει πηγές με δημοσιογράφους.']]}
+  ]},
+{ badge:'Παράγοντες SEO', q:'Ποιοι παράγοντες κρίνουν την κατάταξη;',
+  intro:'Το SEO βελτιώνει τον ιστότοπο για υψηλότερες θέσεις στα οργανικά αποτελέσματα, χωρίς πληρωμή ανά κλικ (Enge et al., 2023).',
+  acts:[
+   {t:'figs', title:'On page και off page', items:[
+     ['img/onpage-offpage.webp','On page: title tags, H1, description, πυκνότητα και θέση λέξεων-κλειδιών. Off page: link building, social media, άρθρα και forums.']]},
+   {t:'match', title:'Πέντε από τους 9 βασικούς παράγοντες', hint:'Πατήστε έναν παράγοντα και μετά το τι απαιτεί.', pairs:[
+     ['Ασφαλές και προσβάσιμο site','Χωρίς ιούς, με πιστοποιητικό SSL και sitemap που διευκολύνει τις μηχανές.'],
+     ['Ταχύτητα','Γρήγορη φόρτωση στην αρχική και στις εσωτερικές σελίδες, σε desktop και κινητά.'],
+     ['Mobile friendly','Responsive σχεδιασμός, σωστό μέγεθος γραμματοσειρών και κουμπιών. Επηρεάζει όλο και περισσότερο.'],
+     ['Εμπειρία χρήστη (UX)','Αν οι επισκέπτες φεύγουν αμέσως, η σελίδα δύσκολα ανεβαίνει. Στο GA4: bounce rate = 100% − engagement rate.'],
+     ['Backlinks','Links από τρίτα sites δείχνουν ότι το site αξίζει αναφορά (PageRank). Μετρούν η ποιότητα και η σχετικότητα.']]},
+   {t:'reveal', title:'Οι υπόλοιποι παράγοντες', cards:[
+     ['Περιεχόμενο και τεχνικά','Βελτιστοποιημένο, πρωτότυπο περιεχόμενο: το διπλότυπο υποβαθμίζεται. Σωστά meta data, image alt tags και h tags.'],
+     ['Αξιοπιστία domain','Μετρούν η αξιοπιστία και οι σύνδεσμοι που κερδίζει ο ιστότοπος με τον χρόνο. Το Domain Authority είναι δείκτης της Moz, όχι της Google.'],
+     ['Social signals','Η επισκεψιμότητα από links στα social media ενισχύει έμμεσα το SEO: περισσότερα shares φέρνουν links, επισκεψιμότητα και αξιοπιστία.']]},
+   {t:'mcq', q:'Ένα εργαλείο δείχνει «Domain Authority 35». Τι πρέπει να γνωρίζετε;', o:[
+     ['Είναι δείκτης εργαλείων τρίτων (Moz), όχι δείκτης της Google',1,'Χρήσιμος για συγκρίσεις, αλλά η Google δεν τον χρησιμοποιεί. Η παλαιότητα του domain δεν αναφέρεται στον οδηγό κατάταξης (Google Search Central, 2025b).'],
+     ['Είναι ο επίσημος βαθμός της Google για το site',0,'Η Google δεν δημοσιεύει τέτοιον βαθμό. Το Domain Authority ανήκει στη Moz.'],
+     ['Καθορίζει αυτόματα τη θέση στα αποτελέσματα',0,'Η κατάταξη κρίνεται από τα συστήματα της Google, όχι από δείκτες τρίτων.']]}
+  ]},
+{ badge:'Ποιότητα', q:'E-E-A-T, helpful content και AI Overviews',
+  intro:'Γράφουμε για ανθρώπους, όχι για τις μηχανές αναζήτησης, και δείχνουμε πραγματική εμπειρία στο θέμα.',
+  acts:[
+   {t:'reveal', title:'Τρεις εξελίξεις που αλλάζουν το SEO', cards:[
+     ['E-E-A-T (2022)','Εμπειρία, εξειδίκευση, εγκυρότητα και αξιοπιστία. Τον Δεκέμβριο του 2022 προστέθηκε η «Εμπειρία»· η αξιοπιστία παραμένει το σημαντικότερο στοιχείο (Google Search Central, 2022).'],
+     ['Helpful content (2024)','Από τον Μάρτιο του 2024, μέρος των βασικών συστημάτων κατάταξης της Google (Google Search Central, 2025b).'],
+     ['AI Overviews','Σύνοψη της απάντησης με τεχνητή νοημοσύνη και συνδέσμους προς πηγές. Από τον Μάιο του 2025 σε 200+ χώρες και 40+ γλώσσες, με την Ελλάδα ανάμεσά τους (Google, 2026b).']]},
+   {t:'mcq', q:'Τα AI Overviews αυξάνουν τις αναζητήσεις χωρίς κλικ. Τι κάνει μια επιχείρηση;', o:[
+     ['Δημιουργεί χρήσιμο και πρωτότυπο περιεχόμενο, που αξίζει να εμφανιστεί ως πηγή της σύνοψης',1,'Οι οργανικές επισκέψεις μπορεί να μειωθούν, αλλά οι πηγές των AI Overviews κερδίζουν προβολή και κύρος.'],
+     ['Σταματά κάθε προσπάθεια SEO',0,'Η αναζήτηση παραμένει βασική πηγή επισκεψιμότητας και ανακάλυψης επωνυμιών.'],
+     ['Γεμίζει τις σελίδες με λέξεις-κλειδιά',0,'Το keyword stuffing τιμωρείται. Η απάντηση στα AI Overviews είναι η ποιότητα, όχι η υπερβολή.']]}
+  ]},
+{ badge:'Στρατηγική SEO', q:'Πώς στήνεται μια στρατηγική SEO σε 9 βήματα;',
+  intro:'Keyword research, technical setup, ανταγωνισμός, μία σελίδα ανά keyword, περιεχόμενο, backlinks, ανανέωση, monitoring και παρακολούθηση εξελίξεων (Enge et al., 2023).',
+  acts:[
+   {t:'video', title:'Βίντεο: Τι είναι οι λέξεις-κλειδιά και πώς τις επιλέγουμε', src:'Ahrefs (YouTube)', url:'https://www.youtube.com/watch?v=H-B5oFJjL8I', ask:'Σημειώστε τα κριτήρια επιλογής λέξεων-κλειδιών. Εφαρμόστε τα σε μία λέξη-κλειδί για μια ελληνική επιχείρηση.'},
+   {t:'match', title:'Τα πέντε πρώτα βήματα', hint:'Πατήστε ένα βήμα και μετά το τι περιλαμβάνει.', pairs:[
+     ['1. Keyword research','Πώς ψάχνουν οι χρήστες τα προϊόντα σας. Εργαλείο: το Keyword Planner. Χωρίς διαφημιστική δαπάνη δείχνει μόνο εύρος όγκου.'],
+     ['2. Technical SEO setup','H tags, meta data, alt tags, redirects και sitemaps. Αποτέλεσμα: ένα αρχείο audit με οδηγίες.'],
+     ['3. Μελέτη ανταγωνισμού','Ποια sites εμφανίζονται ψηλά, πόσο δύσκολο είναι να τα ξεπεράσετε και από πού παίρνουν backlinks.'],
+     ['4. Μία σελίδα ανά keyword','Μία σελίδα δεν κατατάσσεται για όλα. Κάθε υπηρεσία ή κατηγορία αποκτά δική της σελίδα, για μια ομάδα συναφών keywords.'],
+     ['5. Δημιουργία περιεχομένου','Χρήσιμο, ελκυστικό και πρωτότυπο περιεχόμενο, με πολυμέσα και internal linking.']]},
+   {t:'reveal', title:'Τα βήματα 6 έως 9', cards:[
+     ['6. Backlink strategy','Σταθερός ρυθμός, από ποιοτικά και σχετικά sites, με φυσική εικόνα: συνεργάτες, αναφορές, δελτία τύπου (sponsored links) και περιεχόμενο που μοιράζεται.'],
+     ['7-8. Ανανέωση και monitoring','Blog με νέα άρθρα σε σταθερή βάση, με long tail keywords. Εβδομαδιαία καταγραφή θέσεων και παρακολούθηση CTR, clicks και impressions στο Search Console.'],
+     ['9. Παρακολούθηση εξελίξεων','Η βαρύτητα των παραγόντων αλλάζει: E-E-A-T (2022), helpful content (2024), AI Overviews (2024). Χρήσιμα blogs: Moz, Neil Patel, Search Engine Land.']]},
+   {t:'mcq', q:'Γιατί ένα λογιστικό γραφείο χρειάζεται ξεχωριστές σελίδες για «σύσταση επιχείρησης», «φορολογικές δηλώσεις» και «τήρηση βιβλίων»;', o:[
+     ['Γιατί μία σελίδα δεν εμφανίζεται ψηλά για όλα τα keywords, ούτε καν η αρχική',1,'Κάθε σελίδα στοχεύει μια ομάδα συναφών keywords. Έτσι κάθε υπηρεσία διεκδικεί τη δική της κατάταξη.'],
+     ['Για να φαίνεται το site μεγαλύτερο',0,'Το μέγεθος δεν είναι ο στόχος. Ο στόχος είναι μία εστιασμένη σελίδα ανά ομάδα keywords.'],
+     ['Δεν χρειάζεται: η αρχική σελίδα αρκεί για όλα',0,'Η αρχική είναι συνήθως η «ισχυρότερη», αλλά δεν κατατάσσεται για όλες τις υπηρεσίες.']]}
+  ]},
+{ badge:'Μέτρηση & καπέλα', q:'Πώς μετράμε, και πού είναι τα όρια;',
+  intro:'Το Google Search Console δείχνει clicks, impressions και CTR του ιστότοπου στην Αναζήτηση. Τα στοιχεία του παραδείγματος είναι υποθετικά.',
+  acts:[
+   {t:'htm', title:'Παράδειγμα: CTR ανά λέξη-κλειδί στο Search Console', hint:'CTR = clicks / impressions × 100.', body:'<table class="auction"><thead><tr><th>Λέξη-κλειδί (query)</th><th>Impressions</th><th>Clicks</th><th>CTR</th></tr></thead><tbody><tr><td>λογιστικό γραφείο Θεσσαλονίκη</td><td>2.000</td><td>90</td><td>4,5%</td></tr><tr><td>σύσταση ΙΚΕ</td><td>1.200</td><td>30</td><td>2,5%</td></tr><tr class="win"><td>φορολογική δήλωση κόστος</td><td>5.000</td><td>50</td><td>1,0%</td></tr></tbody></table><p class="note" style="margin-top:8px">Η τρίτη λέξη-κλειδί έχει τις περισσότερες εμφανίσεις και το χαμηλότερο CTR: εκεί υπάρχει το μεγαλύτερο περιθώριο βελτίωσης.</p>'},
+   {t:'mcq', q:'Η λέξη «φορολογική δήλωση κόστος» έχει 5.000 εμφανίσεις και CTR μόλις 1%. Τι κάνετε;', o:[
+     ['Βελτιώνετε τον τίτλο και το meta description της σελίδας, ώστε περισσότεροι να κάνουν κλικ',1,'Η σελίδα εμφανίζεται, αλλά δεν πείθει. Ο τίτλος και η περιγραφή είναι η «βιτρίνα» στα αποτελέσματα.'],
+     ['Διαγράφετε τη σελίδα',0,'Η σελίδα έχει ορατότητα: 5.000 εμφανίσεις. Χρειάζεται καλύτερη «βιτρίνα», όχι διαγραφή.'],
+     ['Αγοράζετε backlinks για τη σελίδα',0,'Το πρόβλημα δεν είναι η θέση αλλά το ποσοστό των κλικ. Και η αγορά links είναι black hat.']]},
+   {t:'match', title:'Τα τρία «καπέλα» του SEO', hint:'Πατήστε ένα καπέλο και μετά την περιγραφή του (Enge et al., 2023· Google Search Central, 2025c).', pairs:[
+     ['White hat SEO','Βέλτιστες πρακτικές, με σεβασμό στις οδηγίες της Google (Google Search Essentials).'],
+     ['Grey hat SEO','Ενέργειες στα όρια των κανόνων: δεν απαγορεύονται ρητά, αλλά μετά από updates συχνά γίνονται black hat.'],
+     ['Black hat SEO','Παραπλάνηση της Google και των επισκεπτών: keyword stuffing, κρυφό κείμενο, αγορά links. Συνήθως φέρνει penalty.']]},
+   {t:'figs', title:'Τα τρία καπέλα', items:[
+     ['img/seo-hats.webp','White, grey και black hat SEO: από τις βέλτιστες πρακτικές έως τις τεχνικές που τιμωρούνται.']]}
+  ]},
+{ badge:'Απόφαση', q:'Τι θα αποφασίζατε;',
+  intro:'Ένα σενάριο που συνδυάζει όσα προηγήθηκαν: ποιότητα αντί ποσότητας, σωστή δομή, καθαρές πρακτικές και μέτρηση. Κάθε επιλογή οδηγεί σε διαφορετική συνέχεια.',
+  acts:[
+   {t:'branch', title:'Σενάριο: χτίζετε την οργανική παρουσία ενός vegan e-shop'}
+  ]}
+];
+
+const B = {
+ start:{txt:['Ένα ελληνικό κατάστημα vegan τροφίμων θέλει οργανική επισκεψιμότητα από την Google, με μικρό budget και ορίζοντα ενός έτους.','Πώς ξεκινάτε;'],
+  ch:[['Keyword research, μία σελίδα ανά κατηγορία, blog με long tail θέματα και μέτρηση στο Search Console','pilot',2],['Δημοσιεύετε 30 αυτοματοποιημένα άρθρα τον μήνα, χωρίς έλεγχο','build',1],['Αγοράζετε πακέτο backlinks και γεμίζετε τις σελίδες με λέξεις-κλειδιά','buy',0]]},
+ pilot:{fb:'Σωστή βάση: δομή ανά keyword, χρήσιμο περιεχόμενο και μέτρηση από την αρχή.',
+  txt:['Τρεις μήνες μετά. Οι εμφανίσεις στο Search Console ανεβαίνουν, αλλά το CTR μένει στο 1%.','Τι κάνετε;'],
+  ch:[['Βελτιώνετε τίτλους και meta descriptions στις σελίδες με πολλές εμφανίσεις και χαμηλό CTR','end',2,'Η ορατότητα υπάρχει: τώρα χρειάζεται πειστική «βιτρίνα» στα αποτελέσματα.'],['Δημοσιεύετε περισσότερα άρθρα του ίδιου τύπου','end',1,'Περισσότερο περιεχόμενο δεν διορθώνει τη χαμηλή μετατροπή εμφανίσεων σε κλικ.'],['Συμπεραίνετε ότι το SEO «δεν δουλεύει» και σταματάτε','end',0,'Οι εμφανίσεις δείχνουν ότι δουλεύει. Απομένει η βελτίωση του CTR.']]},
+ build:{fb:'Σοκ περιεχομένου: η παραγωγή ξεπερνά την κατανάλωση. Μόνο το πραγματικά χρήσιμο ξεχωρίζει.',
+  txt:['Η επισκεψιμότητα δεν έρχεται. Πολλά άρθρα απαντούν στο ίδιο ερώτημα και ανταγωνίζονται μεταξύ τους.','Τι κάνετε;'],
+  ch:[['Λιγότερα, χρήσιμα άρθρα με πραγματική εμπειρία (E-E-A-T) και ένα θέμα ανά ερώτημα','end',2,'Το helpful content ανήκει στα βασικά συστήματα κατάταξης. Η ποιότητα κερδίζει την ποσότητα.'],['Συνεχίζετε τη μαζική παραγωγή: «κάποιο θα πιάσει»','end',1,'Το 96,55% των σελίδων δεν παίρνει επισκεψιμότητα. Η ποσότητα χωρίς ποιότητα μένει σε αυτό το ποσοστό.'],['Κρύβετε επιπλέον λέξεις-κλειδιά με λευκό κείμενο σε λευκό φόντο','end',0,'Κρυφό κείμενο: black hat πρακτική που παραπλανά και τιμωρείται.']]},
+ buy:{fb:'Keyword stuffing και αγορασμένα links: black hat πρακτικές που συνήθως φέρνουν penalty.',
+  txt:['Η κατάταξη ανέβηκε προσωρινά. Μετά από ενημέρωση της Google, οι θέσεις κατέρρευσαν.','Τι κάνετε;'],
+  ch:[['Αφαιρείτε τα κακά links, καθαρίζετε τα κείμενα και στρέφεστε σε white hat πρακτικές','end',2,'Διόρθωση των σφαλμάτων και επιστροφή στις οδηγίες της Google: ο μόνος βιώσιμος δρόμος.'],['Μεταφέρετε το site σε νέο domain','end',1,'Χάνετε το ιστορικό χωρίς να αλλάξετε πρακτική. Το πρόβλημα θα σας ακολουθήσει.'],['Δοκιμάζετε «καλύτερο» πακέτο backlinks','end',0,'Η ίδια παράβαση ξανά. Η επόμενη ενημέρωση θα φέρει την επόμενη ποινή.']]},
+ end:{txt:['Στο τέλος του έτους, η διοίκηση ζητά απολογισμό της προσπάθειας.','Τι παρουσιάζετε;'],
+  ch:[['Clicks, impressions και CTR από το Search Console, και ποσοστό αφοσίωσης και key events από το GA4, απέναντι στον SMART στόχο','fin',2,'Τα δύο εργαλεία μαζί δείχνουν και την ορατότητα και τη συμπεριφορά των επισκεπτών.'],['Μόνο το πλήθος των άρθρων που δημοσιεύσατε','fin',1,'Η παραγωγή είναι κόστος, όχι αποτέλεσμα. Η διοίκηση ρωτά τι απέδωσε.'],['«Το site φαίνεται πλέον πιο γεμάτο»','fin',0,'Η εντύπωση δεν είναι μέτρηση. Χρειάζονται δείκτες απέναντι σε στόχους.']]}
+};
+const VERDICT=['Χτίσατε την οργανική παρουσία όπως προτείνει η διάλεξη: ποιοτικό περιεχόμενο με σωστή δομή, καθαρές πρακτικές και μέτρηση με Search Console και GA4.','Η προσπάθεια προχώρησε, αλλά με κενά στην ποιότητα, στις πρακτικές ή στη μέτρηση. Δοκιμάστε ξανά με άλλες επιλογές.','Τα γρήγορα κόλπα έφεραν ποινές και χαμένο χρόνο. Δοκιμάστε ξανά.'];
+const REFS = ['Aghazadeh, H. and Khoshnevis, M. (2024) Digital marketing technologies. Singapore: Palgrave Macmillan.','Berman, R. and Katona, Z. (2013) ‘The role of search engine optimization in search marketing’, Marketing Science, 32(4), pp. 644–651. doi:10.1287/mksc.2013.0783.','Brin, S. and Page, L. (1998) ‘The anatomy of a large-scale hypertextual Web search engine’, Computer Networks and ISDN Systems, 30(1–7), pp. 107–117. doi:10.1016/S0169-7552(98)00110-X.','Chaffey, D. and Ellis-Chadwick, F. (2019) Digital marketing: strategy, implementation and practice. 7th edn. Harlow: Pearson Education.','Doran, G.T. (1981) ‘There’s a S.M.A.R.T. way to write management’s goals and objectives’, Management Review, 70(11), pp. 35–36.','Enge, E., Spencer, S. and Stricchiola, J. (2023) The art of SEO: mastering search engine optimization. 4th edn. Sebastopol, CA: O’Reilly Media.','Google (2026a) [GA4] Engagement rate and bounce rate. Available at: https://support.google.com/analytics/answer/12195621 (Accessed: 13 October 2026).','Google (2026b) Find information in faster &amp; easier ways with AI Overviews in Google Search. Available at: https://support.google.com/websearch/answer/14901683 (Accessed: 13 October 2026).','Google Search Central (2022) Our latest update to the quality rater guidelines: E-A-T gets an extra E for Experience. Available at: https://developers.google.com/search/blog/2022/12/google-raters-guidelines-e-e-a-t (Accessed: 13 October 2026).','Google Search Central (2025a) In-depth guide to how Google Search works. Available at: https://developers.google.com/search/docs/fundamentals/how-search-works (Accessed: 13 October 2026).','Google Search Central (2025b) A guide to Google Search ranking systems. Available at: https://developers.google.com/search/docs/appearance/ranking-systems-guide (Accessed: 13 October 2026).','Google Search Central (2025c) Google Search Essentials. Available at: https://developers.google.com/search/docs/essentials (Accessed: 13 October 2026).','Hamdan, A. and Aldhaen, E.S. (eds) (2024) Artificial intelligence and transforming digital marketing. Cham: Springer (Studies in Systems, Decision and Control, 487).','Hollebeek, L.D. and Macky, K. (2019) ‘Digital content marketing’s role in fostering consumer engagement, trust, and value: Framework, fundamental propositions, and implications’, Journal of Interactive Marketing, 45(1), pp. 27–41. doi:10.1016/j.intmar.2018.07.003.','Holliman, G. and Rowley, J. (2014) ‘Business to business digital content marketing: marketers’ perceptions of best practice’, Journal of Research in Interactive Marketing, 8(4), pp. 269–293. doi:10.1108/JRIM-02-2014-0013.','Lemon, K.N. and Verhoef, P.C. (2016) ‘Understanding customer experience throughout the customer journey’, Journal of Marketing, 80(6), pp. 69–96. doi:10.1509/jm.15.0420.','McDonald, M., Wilson, H. and Chaffey, D. (2024) Marketing plans: profitable strategies in the digital age. 9th edn. Hoboken, NJ: Wiley.','Niininen, O. (ed.) (2022) Contemporary issues in digital marketing. London: Routledge.','Palmatier, R.W. and Sridhar, S. (2021) Marketing strategy: based on first principles and data analytics. 2nd edn. London: Red Globe Press.','Pulizzi, J. (2012) ‘The rise of storytelling as the new marketing’, Publishing Research Quarterly, 28(2), pp. 116–123. doi:10.1007/s12109-012-9264-5.','Pulizzi, J. (2014) Epic content marketing: how to tell a different story, break through the clutter, and win more customers by marketing less. New York: McGraw-Hill Education.','Schaefer, M. (2014) Content shock: why content marketing is not a sustainable strategy. Available at: https://businessesgrow.com/2014/01/06/content-shock/ (Accessed: 13 October 2026).','Soulo, T. (2023) 96.55% of content gets no traffic from Google. Here’s how to be in the other 3.45% [New research for 2023]. Available at: https://ahrefs.com/blog/search-traffic-study/ (Accessed: 13 October 2026).'];
+
+/* ---------------- state ---------------- */
+const KEY='dma9-progress';
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+pts+' από '+max+' πόντους</span>');
+  const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+
+/* ---------------- activities ---------------- */
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+S.done[id]+' από '+m+' πόντους</span>'); const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Ανακαλύψτε'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Πατήστε για την απάντηση</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Πατήστε για την απάντηση';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Ερώτηση'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Σωστά.</b> ':'<b>Όχι ακριβώς.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Σωστή απάντηση:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Επιλέξτε πρώτα έναν όρο από την αριστερή στήλη.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Σωστά.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Δεν ταιριάζει.</b> Η περιγραφή αυτή ανήκει σε άλλον όρο. Δοκιμάστε ξανά.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Ταξινόμηση'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Επόμενη κάρτα'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Κάρτα '+(k+1)+' από '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Σωστά.</b> ':'<b>Όχι.</b> Η σωστή κατηγορία είναι «'+a.buckets[it[1]]+'». ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Σενάριο αποφάσεων'); box.append(el('p','note','Υποθετικό σενάριο. Η επιχείρηση και τα γεγονότα δεν είναι πραγματικά.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο. Πατήστε «Προσπαθήστε ξανά» για να δείτε πού οδηγούν οι άλλες επιλογές.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Καλή επιλογή.':prev.p===1?'Μερική λύση.':'Ριψοκίνδυνη επιλογή.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Απολογισμός</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Απόφαση '+step+' από 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Βίντεο');
+  const id=(a.url.match(/[?&]v=([\w-]+)/)||[])[1];
+  if(id){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Βίντεο: '+a.src+'" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  const l=el('a',null,'Αν το βίντεο δεν φορτώνει, ανοίξτε το στο YouTube (Πηγή: '+a.src+').');
+  l.href=a.url; l.target='_blank'; l.rel='noopener'; l.style.cssText='color:var(--blue);font-size:.9rem';
+  box.append(l, el('div','story','<p><b>Κατά την παρακολούθηση:</b> '+a.ask+'</p>')); return box;}
+
+function figs(a){const box=shell(a,'Εικόνες'); const g=el('div','figs');
+  a.items.forEach(it=>{const f=el('figure'); const im=el('img'); im.src=it[0]; im.alt=it[1].replace(/<[^>]*>/g,''); im.loading='lazy';
+    im.onclick=()=>{const o=el('button','lightbox'); o.setAttribute('aria-label','Κλείσιμο μεγέθυνσης'); const z=el('img'); z.src=it[0]; z.alt=im.alt; o.append(z); o.onclick=()=>o.remove(); document.body.append(o); o.focus();};
+    f.append(im, el('figcaption',null,it[1])); g.append(f);});
+  box.append(el('p','hint','Πατήστε μια εικόνα για μεγέθυνση.'), g); return box;}
+
+function htm(a){const box=shell(a,'Παράδειγμα'); box.append(el('div','tablewrap',a.body)); return box;}
+
+const R={reveal,mcq,match,classify,branch,video,figs,htm};
+
+/* ---------------- pages ---------------- */
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Προηγούμενη'); p.disabled=i===0; p.onclick=()=>open(i-1);
+  const x=el('button','btn',i<U.length-1?'Επόμενη ερώτηση →':'Ανακεφαλαίωση →'); x.onclick=()=>open(i+1); n.append(p,x); return n;}
+function open(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Ερώτηση '+(i+1)+' από '+U.length+' · περίπου 4 λεπτά</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Ανακεφαλαίωση</div><h2>Τι κρατάμε από τη διάλεξη;</h2><p>Συγκεντρώσατε '+pts+' από '+TOTAL+' πόντους. Κερδίζετε σήμα όταν απαντήσετε όλες τις δραστηριότητες μιας ερώτησης. Το σήμα γίνεται χρυσό στο 80% και άνω.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Σήματα')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Σύνοψη'),el('ul','plain','<li><b>Content marketing:</b> χρήσιμο περιεχόμενο που προσελκύει το κοινό και κερδίζει την αφοσίωσή του. Δεν είναι άμεση πώληση.</li><li><b>Διαδικασία:</b> στρατηγική, δημιουργία, διάδοση και επαναχρησιμοποίηση περιεχομένου.</li><li><b>SEO:</b> τεχνική βάση, περιεχόμενο για ανθρώπους (E-E-A-T) και ποιοτικά backlinks.</li><li><b>Μέτρηση:</b> το Search Console και το GA4 δείχνουν τι λειτουργεί. Το SEO απαιτεί συνεχή παρακολούθηση.</li>')); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Σύνδεση με την αξιολόγηση'),el('ul','plain','<li>Αξιολόγηση 1 (70%): Στο σχέδιο 6 μηνών, προτείνετε θέματα περιεχομένου για κάθε στάδιο του ταξιδιού του πελάτη. Αν επιλέξετε το κανάλι Google, προσθέστε keyword research.</li><li>Αξιολόγηση 2 (30%): Στην καμπάνια σε PowerPoint, δείξτε με screenshots το περιεχόμενο και τα αποτελέσματά του.</li><li>Δείκτες: clicks, impressions και CTR από το Search Console. Ποσοστό αφοσίωσης και key events από το GA4.</li><li>Στηρίξτε τις επιλογές σας σε ακαδημαϊκές πηγές, π.χ. Pulizzi (2014) και Enge et al. (2023).</li>')); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Προετοιμασία για τη δραστηριότητα'),el('ul','plain','<li>Επιλέξτε μια ελληνική επιχείρηση, π.χ. ένα λογιστικό γραφείο ή ένα κατάστημα vegan τροφίμων, και δουλέψτε σε ομάδες.</li><li>Βρείτε 5 λέξεις-κλειδιά με το Google autocomplete και το Keyword Planner. Προτείνετε μία σελίδα του site για κάθε ομάδα λέξεων-κλειδιών.</li><li>Γράψτε 3 θέματα άρθρων: ένα για awareness, ένα για consideration και ένα για purchase.</li><li>Ορίστε έναν στόχο SMART και έναν δείκτη (KPI) από το Search Console.</li>')); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'Βιβλιογραφικές αναφορές'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Πίσω στις ερωτήσεις'); p.onclick=()=>open(U.length-1);
+  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>open(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Ανακεφαλαίωση και σήματα</span>'); b.onclick=()=>open(U.length); $('#rail').append(b);}
+open(Math.min(S.cur||0,U.length));
+</script>
+
+</body></html>
