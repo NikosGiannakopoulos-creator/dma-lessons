@@ -105,6 +105,9 @@ main{min-width:0;display:flex;flex-direction:column;gap:20px}
 .playcard:hover{border-color:var(--blue)}
 .playcard .pb{flex:none;width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:1.2rem}
 .playcard small{color:var(--muted)}
+.gate{max-width:560px}
+.gate label{font-weight:600;font-size:.92rem;display:block;margin-bottom:4px}
+.gate input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;margin-bottom:12px}
 .tablewrap{overflow-x:auto}
 .auction{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
 .auction th,.auction td{border:1px solid var(--line);padding:8px 10px;text-align:center}
@@ -353,6 +356,37 @@ const REFS = ['Aghazadeh, H. and Khoshnevis, M. (2024) Digital marketing technol
 
 /* ---------------- state ---------------- */
 const KEY='dma6-progress';
+/* ---------------- student & reporting ---------------- */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbyrbwkdDHrPyDQHlpDtpVmtnYeDmnigDPPj0oOaprUoT1yWgJ9X9TOQ443128yKscyeeg/exec';
+const LESSON=Number(KEY.match(/\d+/)[0]);
+const SKEY='dma-student';
+let STU=null; try{STU=JSON.parse(localStorage.getItem(SKEY)||'null'); if(STU&&!STU.email)STU=null;}catch(e){}
+function sendRec(o){if(!STU||!REPORT_URL)return; o.email=STU.email; o.name=STU.name; o.lesson=LESSON;
+  try{fetch(REPORT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(()=>{});}catch(e){}}
+let scoreTimer=null;
+function reportScore(){if(!STU)return; clearTimeout(scoreTimer); scoreTimer=setTimeout(()=>{
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0; U.forEach((u,ui)=>{if(unitState(ui).all)b++;});
+  sendRec({kind:'score',points:pts,max:TOTAL,badges:b,badgesMax:U.length});},1500);}
+function reportAnswer(id,activity,answer,correct,points,max){const m=id.match(/^u(\d+)a/); const un=m?(Number(m[1])+1)+'. '+U[m[1]].q:'';
+  sendRec({kind:'answer',unit:un,activity:activity,answer:answer,correct:correct,points:points,max:max});}
+function renderGate(i){const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach(b=>b.setAttribute('aria-current',false));
+  const box=el('section','act gate');
+  box.append(el('span','tag','Είσοδος'),el('h3',null,'Στοιχεία φοιτητή'),
+    el('p','hint','Συμπληρώστε τα στοιχεία σας για να ξεκινήσει το μάθημα. Καταγράφονται οι απαντήσεις και η πρόοδός σας, αποκλειστικά για τις ανάγκες του μαθήματος.'));
+  const f=el('form');
+  f.innerHTML='<label for="g-nm">Ονοματεπώνυμο</label><input id="g-nm" required maxlength="100" autocomplete="name"><label for="g-em">Email</label><input id="g-em" type="email" required maxlength="100" autocomplete="email" inputmode="email">';
+  const err=el('p','hint'); err.style.color='var(--red)'; err.hidden=true;
+  const btn=el('button','btn','Έναρξη μαθήματος'); btn.type='submit';
+  f.append(err,btn);
+  f.onsubmit=(ev)=>{ev.preventDefault();
+    const em=f.querySelector('#g-em').value.toLowerCase().trim(), nm=f.querySelector('#g-nm').value.trim();
+    if(!nm){err.hidden=false; err.textContent='Γράψτε το ονοματεπώνυμό σας.'; return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.hidden=false; err.textContent='Γράψτε ένα έγκυρο email.'; return;}
+    STU={email:em,name:nm}; try{localStorage.setItem(SKEY,JSON.stringify(STU));}catch(e){}
+    open(i); reportScore();};
+  box.append(f); m.append(box); window.scrollTo(0,0);}
+
 let S={done:{},cur:0};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -370,7 +404,7 @@ function refreshScore(){
   $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
 }
 function finish(box,id,pts,max,rerender){
-  S.done[id]=pts; save(); refreshScore();
+  S.done[id]=pts; save(); refreshScore(); reportScore();
   const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+pts+' από '+max+' πόντους</span>');
   const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
 }
@@ -391,7 +425,7 @@ function mcq(a,id){const box=shell(a,'Ερώτηση'); const body=el('div','opt
       [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
       box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Σωστά.</b> ':'<b>Όχι ακριβώς.</b> ')+o[2]));
       if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Σωστή απάντηση:</b> '+c[0]+'. '+c[2]));}
-      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+      reportAnswer(id,a.q,o[0],!!o[1],o[1]?1:0,1); finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
   draw(); return box;}
 
 function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
@@ -404,7 +438,7 @@ function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=e
       if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Επιλέξτε πρώτα έναν όρο από την αριστερή στήλη.'; return;}
       if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
         if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Σωστά.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
-        if(!left)finish(box,id,pts,a.pairs.length,draw);
+        if(!left){const mn=[...missed].map(x=>a.pairs[x][0]); reportAnswer(id,a.title,mn.length?'Λάθη πρώτης προσπάθειας: '+mn.join(' | '):'Όλα σωστά με την πρώτη',pts===a.pairs.length,pts,a.pairs.length); finish(box,id,pts,a.pairs.length,draw);}
       }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
         msg.innerHTML='<b>Δεν ταιριάζει.</b> Η περιγραφή αυτή ανήκει σε άλλον όρο. Δοκιμάστε ξανά.';}}; R.append(b);});};
   draw(); return box;}
@@ -412,25 +446,25 @@ function match(a,id){const box=shell(a,'Αντιστοίχιση'); const body=e
 function classify(a,id){const box=shell(a,'Ταξινόμηση'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
   const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
     if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
-    const order=shuffle(a.items); let k=0,pts=0;
+    const order=shuffle(a.items); let k=0,pts=0; const wrongs=[];
     const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Επόμενη κάρτα'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
     body.append(cnt,deck,bk,fb,next);
     const show=()=>{const it=order[k]; cnt.textContent='Κάρτα '+(k+1)+' από '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
-      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; else wrongs.push('«'+it[0]+'» → '+a.buckets[bi]); [...bk.children].forEach(x=>x.disabled=true);
         fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Σωστά.</b> ':'<b>Όχι.</b> Η σωστή κατηγορία είναι «'+a.buckets[it[1]]+'». ')+it[2];
-        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+        if(k<order.length-1){next.hidden=false; next.focus();} else {reportAnswer(id,a.title,wrongs.length?wrongs.join(' | '):'Όλες οι κάρτες σωστές με την πρώτη',pts===order.length,pts,order.length); finish(box,id,pts,order.length,draw);}}; bk.append(b);});};
     next.onclick=()=>{k++; show();}; show();};
   draw(); return box;}
 
 function branch(a,id){const box=shell(a,'Σενάριο αποφάσεων'); box.append(el('p','note','Υποθετικό σενάριο. Η επιχείρηση και τα γεγονότα δεν είναι πραγματικά.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
   const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
     if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο. Πατήστε «Προσπαθήστε ξανά» για να δείτε πού οδηγούν οι άλλες επιλογές.</p>')); doneView(a,id,box,draw); return;}
-    let pts=0,step=0;
+    let pts=0,step=0; const path=[];
     const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Καλή επιλογή.':prev.p===1?'Μερική λύση.':'Ριψοκίνδυνη επιλογή.')+'</b> '+prev.t));
       if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
-        body.append(el('div','story','<p><b>Απολογισμός</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+        body.append(el('div','story','<p><b>Απολογισμός</b></p><p>'+v+'</p>')); reportAnswer(id,'Σενάριο αποφάσεων',path.join(' → '),pts>=5,pts,6); finish(box,id,pts,6,draw); return;}
       const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Απόφαση '+step+' από 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
-      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{path.push(c[0]); pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
     go('start');};
   draw(); return box;}
 
@@ -454,7 +488,7 @@ const R={reveal,mcq,match,classify,branch,video,figs,htm};
 /* ---------------- pages ---------------- */
 function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Προηγούμενη'); p.disabled=i===0; p.onclick=()=>open(i-1);
   const x=el('button','btn',i<U.length-1?'Επόμενη ερώτηση →':'Ανακεφαλαίωση →'); x.onclick=()=>open(i+1); n.append(p,x); return n;}
-function open(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+function open(i){if(!STU){renderGate(i); return;} S.cur=i; save(); const m=$('#main'); m.innerHTML='';
   [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
   const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
   if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
@@ -469,7 +503,7 @@ function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
   const w=el('section','act'); w.append(el('h3',null,'Προετοιμασία για τη δραστηριότητα'),el('ul','plain','<li>Επιλέξτε μια ελληνική επωνυμία, π.χ. ένα e-shop ένδυσης ή ένα ξενοδοχείο, και σχεδιάστε σε ομάδες μια καμπάνια Display.</li><li>Ορίστε τον στόχο της καμπάνιας και το κοινό: ανοιχτό κοινό ή remarketing.</li><li>Επιλέξτε δύο κριτήρια στόχευσης και τρεις διαστάσεις μακετών.</li><li>Προτείνετε bidding strategy και frequency cap. Αιτιολογήστε τις επιλογές σας.</li><li>Υπολογίστε CTR και conversion rate για 100.000 εμφανίσεις, 250 κλικ και 5 αγορές.</li>')); m.append(w);
   const r=el('section','act'); r.append(el('h3',null,'Βιβλιογραφικές αναφορές'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
   const n=el('div','nav'); const p=el('button','btn ghost','← Πίσω στις ερωτήσεις'); p.onclick=()=>open(U.length-1);
-  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; n.append(p,z); m.append(n); refreshScore();}
+  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; const cu=el('button','btn ghost','Αλλαγή στοιχείων φοιτητή'); cu.onclick=()=>{try{localStorage.removeItem(SKEY);}catch(e){} STU=null; renderGate(U.length-1);}; n.append(p,cu,z); m.append(n); refreshScore();}
 
 U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>open(i); $('#rail').append(b);});
 {const b=el('button',null,'<span class="n">★</span><span>Ανακεφαλαίωση και σήματα</span>'); b.onclick=()=>open(U.length); $('#rail').append(b);}
