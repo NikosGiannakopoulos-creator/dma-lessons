@@ -370,12 +370,12 @@ function refreshScore(){
 function finish(box,id,pts,max,rerender){
   S.done[id]=pts; save(); refreshScore(); reportScore();
   const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+pts+' από '+max+' πόντους</span>');
-  const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+  box.append(row);
 }
 
 /* ---------------- activities ---------------- */
 function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
-function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+S.done[id]+' από '+m+' πόντους</span>'); const b=el('button','btn ghost','Προσπαθήστε ξανά'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Ολοκληρώθηκε:</b> '+S.done[id]+' από '+m+' πόντους</span>'); box.append(row);}
 
 function reveal(a){const box=shell(a,'Ανακαλύψτε'); const g=el('div','cards');
   a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Πατήστε για την απάντηση</span>'); b.setAttribute('aria-expanded','false');
@@ -422,7 +422,7 @@ function classify(a,id){const box=shell(a,'Ταξινόμηση'); const body=el
 
 function branch(a,id){const box=shell(a,'Σενάριο αποφάσεων'); box.append(el('p','note','Υποθετικό σενάριο. Η επιχείρηση και τα γεγονότα δεν είναι πραγματικά.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
   const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
-    if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο. Πατήστε «Προσπαθήστε ξανά» για να δείτε πού οδηγούν οι άλλες επιλογές.</p>')); doneView(a,id,box,draw); return;}
+    if(S.done[id]!=null){body.append(el('div','story','<p>Ολοκληρώσατε το σενάριο.</p>')); doneView(a,id,box,draw); return;}
     let pts=0,step=0; const path=[];
     const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Καλή επιλογή.':prev.p===1?'Μερική λύση.':'Ριψοκίνδυνη επιλογή.')+'</b> '+prev.t));
       if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
@@ -467,7 +467,7 @@ function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
   const w=el('section','act'); w.append(el('h3',null,'Προετοιμασία για τη δραστηριότητα'),el('ul','plain','<li>Επιλέξτε μια ελληνική επιχείρηση, π.χ. ένα λογιστικό γραφείο ή ένα κατάστημα vegan τροφίμων, και δουλέψτε σε ομάδες.</li><li>Βρείτε 5 λέξεις-κλειδιά με το Google autocomplete και το Keyword Planner. Προτείνετε μία σελίδα του site για κάθε ομάδα λέξεων-κλειδιών.</li><li>Γράψτε 3 θέματα άρθρων: ένα για awareness, ένα για consideration και ένα για purchase.</li><li>Ορίστε έναν στόχο SMART και έναν δείκτη (KPI) από το Search Console.</li>')); m.append(w);
   const r=el('section','act'); r.append(el('h3',null,'Βιβλιογραφικές αναφορές'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
   const n=el('div','nav'); const p=el('button','btn ghost','← Πίσω στις ερωτήσεις'); p.onclick=()=>open(U.length-1);
-  const z=el('button','btn ghost','Μηδενισμός προόδου'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; const cu=el('button','btn ghost','Αλλαγή στοιχείων φοιτητή'); cu.onclick=()=>{try{localStorage.removeItem(SKEY);}catch(e){} STU=null; renderGate(U.length-1);}; n.append(p,cu,z); m.append(n); refreshScore();}
+  let allDone=true; U.forEach((u,ui)=>u.acts.forEach((a,k)=>{if(maxOf(a)&&S.done[aid(ui,k)]==null)allDone=false;})); const cu=el('button','btn ghost','Αλλαγή στοιχείων φοιτητή'); cu.onclick=()=>{try{localStorage.removeItem(SKEY);}catch(e){} STU=null; renderGate(U.length-1);}; n.append(p,cu); if(allDone){const z=el('button','btn ghost','Μηδενισμός προσπάθειας'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Πατήστε ξανά για επιβεβαίωση'; return;} S={done:{},cur:0}; save(); open(0);}; n.append(z);} else {n.append(el('p','hint','Ο μηδενισμός προσπάθειας ενεργοποιείται όταν απαντήσετε όλες τις δραστηριότητες.'));} m.append(n); refreshScore();}
 
 U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>open(i); $('#rail').append(b);});
 {const b=el('button',null,'<span class="n">★</span><span>Ανακεφαλαίωση και σήματα</span>'); b.onclick=()=>open(U.length); $('#rail').append(b);}
